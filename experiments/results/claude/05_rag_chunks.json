@@ -1,0 +1,372 @@
+{
+ "meta": {
+  "provider": "anthropic",
+  "model": "claude-sonnet-5-5",
+  "embed_model": "bge-m3",
+  "base_url": null,
+  "today": "2026-11-23",
+  "run_at": "2026-11-23 19:01:34 KST"
+ },
+ "rows": [
+  {
+   "chunk_size": 400,
+   "chunks": 3,
+   "top_k": 2,
+   "n_got": 7,
+   "recall": 7,
+   "date_ok": 7,
+   "n_expected": 7,
+   "latency": 12.44,
+   "tasks": [
+    {
+     "title": "주제 계획서 작성 및 LMS 과제방 제출 (A4 1쪽)",
+     "due_date": "2026-11-26",
+     "priority": "medium",
+     "category": "학업",
+     "est_minutes": 90,
+     "reason": "마감이 3일 뒤라 7일 이내(medium)에 해당합니다. 문서에 이 항목이 직접 평가된다는 언급은 없습니다. 근거 [1]",
+     "source": "doc",
+     "due_text": "2026년 11월 26일(목) 23:59"
+    },
+    {
+     "title": "개인 PC 보안 점검 프로그램 실행 후 결과 화면 캡처 제출 (사내 포털 > 보안센터 > 'PC 점검 실행'",
+     "due_date": "2026-11-27",
+     "priority": "medium",
+     "category": "업무",
+     "est_minutes": 15,
+     "reason": "점검 기간의 마지막 날이 11월 27일로 4일 뒤라 7일 이내(medium)에 해당합니다. 근거 [2]",
+     "source": "doc",
+     "due_text": "2026년 11월 24일(화) ~ 11월 27일(금)"
+    },
+    {
+     "title": "사내 메일 및 그룹웨어 비밀번호 모두 변경",
+     "due_date": "2026-11-30",
+     "priority": "medium",
+     "category": "업무",
+     "est_minutes": 10,
+     "reason": "마감이 7일 뒤라 7일 이내(medium)에 해당합니다. 사내 메일과 그룹웨어 비밀번호를 둘 다 바꿔야 합니다. 근거 [2]",
+     "source": "doc",
+     "due_text": "2026년 11월 30일(월)"
+    },
+    {
+     "title": "중간 점검 Q&A 참여 (LIVE 강의실, 팀별 5분)",
+     "due_date": "2026-12-01",
+     "priority": "low",
+     "category": "학업",
+     "est_minutes": 30,
+     "reason": "마감이 8일 뒤라 7일을 넘기므로 low입니다. 팀별 5분 Q&A를 준비해야 합니다. 근거 [1]",
+     "source": "doc",
+     "due_text": "2026년 12월 1일(화)"
+    },
+    {
+     "title": "최종 보고서 작성 및 제출 (PDF, 10쪽 이내, 데이터 출처 표기)",
+     "due_date": "2026-12-10",
+     "priority": "high",
+     "category": "학업",
+     "est_minutes": 600,
+     "reason": "기말 평가인 팀 프로젝트 보고서에 해당해 평가 직결(high)입니다. 데이터 출처를 반드시 표기해야 하며, 표절이 확인되면 0점입니다. 근거 [1]",
+     "source": "doc",
+     "due_text": "2026년 12월 10일(목) 23:59"
+    },
+    {
+     "title": "정보보안 온라인 교육 이수 (사내 LMS, 약 40분)",
+     "due_date": "2026-12-11",
+     "priority": "low",
+     "category": "업무",
+     "est_minutes": 40,
+     "reason": "마감이 18일 뒤라 low입니다. 근거 [2]",
+     "source": "doc",
+     "due_text": "2026년 12월 11일(금)"
+    },
+    {
+     "title": "발표 영상 제작 및 업로드 (5분 이내, MP4)",
+     "due_date": "2026-12-12",
+     "priority": "high",
+     "category": "학업",
+     "est_minutes": 240,
+     "reason": "기말 평가인 발표(발표 전달력 20%)에 해당해 평가 직결(high)입니다. 근거 [1]",
+     "source": "doc",
+     "due_text": "2026년 12월 12일(토)"
+    }
+   ],
+   "hits": [
+    {
+     "doc_name": "course_notice.pdf",
+     "page": 1,
+     "score": 0.529
+    },
+    {
+     "doc_name": "notice_security.txt",
+     "page": 1,
+     "score": 0.522
+    }
+   ]
+  },
+  {
+   "chunk_size": 400,
+   "chunks": 3,
+   "top_k": 4,
+   "n_got": 8,
+   "recall": 7,
+   "date_ok": 7,
+   "n_expected": 7,
+   "latency": 13.67,
+   "tasks": [
+    {
+     "title": "정보보안 PC 점검 프로그램 실행 및 결과 화면 캡처 제출",
+     "due_date": "2026-11-27",
+     "priority": "medium",
+     "category": "업무",
+     "est_minutes": 20,
+     "reason": "점검 기간 마감일(11/27)이 4일 남았습니다. 사내 포털 > 보안센터 > 'PC 점검 실행' 후 결과 화면을 캡처해 제출해야 합니다. 근거 [2]",
+     "source": "doc",
+     "due_text": "2026년 11월 24일(화) ~ 11월 27일(금)"
+    },
+    {
+     "title": "데이터분석입문 주제 계획서 제출 (A4 1쪽, LMS 과제방)",
+     "due_date": "2026-11-26",
+     "priority": "medium",
+     "category": "학업",
+     "est_minutes": 90,
+     "reason": "마감까지 3일 남았습니다. 기말 프로젝트의 첫 제출물입니다. 근거 [1]",
+     "source": "doc",
+     "due_text": "2026년 11월 26일(목) 23:59"
+    },
+    {
+     "title": "사내 메일 및 그룹웨어 비밀번호 변경",
+     "due_date": "2026-11-30",
+     "priority": "medium",
+     "category": "업무",
+     "est_minutes": 10,
+     "reason": "마감까지 7일 남았습니다. 사내 메일과 그룹웨어 비밀번호를 모두 변경해야 합니다. 근거 [2]",
+     "source": "doc",
+     "due_text": "2026년 11월 30일(월)"
+    },
+    {
+     "title": "중간 점검 Q&A 참여 (LIVE 강의실, 팀별 5분)",
+     "due_date": "2026-12-01",
+     "priority": "low",
+     "category": "학업",
+     "est_minutes": 30,
+     "reason": "마감까지 8일 남았습니다. 팀별로 5분간 진행하므로 발표할 내용을 미리 준비해야 합니다. 근거 [1]",
+     "source": "doc",
+     "due_text": "2026년 12월 1일(화)"
+    },
+    {
+     "title": "최종 보고서 제출 (PDF, 10쪽 이내, 데이터 출처 표기)",
+     "due_date": "2026-12-10",
+     "priority": "high",
+     "category": "학업",
+     "est_minutes": 480,
+     "reason": "기말 평가에 직결되는 제출물입니다. 데이터 출처 표기는 필수이고, 지각 제출은 하루마다 10% 감점됩니다. 근거 [1], [3]",
+     "source": "doc",
+     "due_text": "2026년 12월 10일(목) 23:59"
+    },
+    {
+     "title": "개인 기여도 평가서 별도 제출",
+     "due_date": null,
+     "priority": "high",
+     "category": "학업",
+     "est_minutes": 30,
+     "reason": "최종 보고서와 함께 별도로 제출해야 하며 평가와 관련된 제출물입니다. 근거 [3]",
+     "source": "doc",
+     "due_text": "최종 보고서와 함께"
+    },
+    {
+     "title": "정보보안 온라인 교육 이수 (사내 LMS, 약 40분)",
+     "due_date": "2026-12-11",
+     "priority": "low",
+     "category": "업무",
+     "est_minutes": 40,
+     "reason": "마감까지 18일 남았습니다. 사내 LMS에서 약 40분 수강해야 합니다. 근거 [2]",
+     "source": "doc",
+     "due_text": "2026년 12월 11일(금)"
+    },
+    {
+     "title": "발표 영상 업로드 (5분 이내, MP4)",
+     "due_date": "2026-12-12",
+     "priority": "high",
+     "category": "학업",
+     "est_minutes": 240,
+     "reason": "발표 전달력(20%)이 평가에 직결됩니다. 5분 이내 MP4 파일로 촬영해 업로드해야 합니다. 근거 [1]",
+     "source": "doc",
+     "due_text": "2026년 12월 12일(토)"
+    }
+   ],
+   "hits": [
+    {
+     "doc_name": "course_notice.pdf",
+     "page": 1,
+     "score": 0.528
+    },
+    {
+     "doc_name": "notice_security.txt",
+     "page": 1,
+     "score": 0.521
+    },
+    {
+     "doc_name": "course_notice.pdf",
+     "page": 1,
+     "score": 0.462
+    }
+   ]
+  },
+  {
+   "chunk_size": 150,
+   "chunks": 9,
+   "top_k": 2,
+   "n_got": 3,
+   "recall": 3,
+   "date_ok": 3,
+   "n_expected": 7,
+   "latency": 7.68,
+   "tasks": [
+    {
+     "title": "[데이터분석입문] 기말 프로젝트 주제 계획서 제출",
+     "due_date": "2026-11-26",
+     "priority": "high",
+     "category": "학업",
+     "est_minutes": 120,
+     "reason": "기말 평가가 팀 프로젝트 보고서와 발표로 진행되고, 주제 계획서는 그 첫 제출 항목입니다. 마감까지 3일 남았지만 평가와 직결되어 high로 분 근거 [2]",
+     "source": "doc",
+     "due_text": "2026년 11월 26일(목) 23:59"
+    },
+    {
+     "title": "사내 메일 및 그룹웨어 비밀번호 변경",
+     "due_date": "2026-11-30",
+     "priority": "medium",
+     "category": "업무",
+     "est_minutes": 10,
+     "reason": "사내 메일과 그룹웨어 비밀번호를 모두 변경해야 합니다. 마감까지 7일 남았습니다. 근거 [1]",
+     "source": "doc",
+     "due_text": "2026년 11월 30일(월)"
+    },
+    {
+     "title": "정보보안 온라인 교육 이수 (사내 LMS, 약 40분)",
+     "due_date": "2026-12-11",
+     "priority": "low",
+     "category": "업무",
+     "est_minutes": 40,
+     "reason": "사내 LMS에서 약 40분간 수강해야 합니다. 마감까지 18일 남았습니다. 근거 [1]",
+     "source": "doc",
+     "due_text": "2026년 12월 11일(금)"
+    }
+   ],
+   "hits": [
+    {
+     "doc_name": "notice_security.txt",
+     "page": 1,
+     "score": 0.521
+    },
+    {
+     "doc_name": "course_notice.pdf",
+     "page": 1,
+     "score": 0.512
+    }
+   ]
+  },
+  {
+   "chunk_size": 150,
+   "chunks": 9,
+   "top_k": 4,
+   "n_got": 7,
+   "recall": 7,
+   "date_ok": 6,
+   "n_expected": 7,
+   "latency": 18.96,
+   "tasks": [
+    {
+     "title": "개인 PC 보안 점검 프로그램 실행 후 결과 화면 캡처 제출",
+     "due_date": "2026-11-27",
+     "priority": "medium",
+     "category": "업무",
+     "est_minutes": 15,
+     "reason": "사내 포털 > 보안센터 > 'PC 점검 실행' 클릭 후 결과 화면을 캡처해 제출해야 합니다. 기간 종료(11/27)까지 4일 남았고 시작일은 내 근거 [4]",
+     "source": "doc",
+     "due_text": "2026년 11월 24일(화) ~ 11월 27일(금)"
+    },
+    {
+     "title": "[데이터분석입문] 주제 계획서 제출 (A4 1쪽, LMS 과제방)",
+     "due_date": "2026-11-26",
+     "priority": "high",
+     "category": "학업",
+     "est_minutes": 120,
+     "reason": "기말 평가인 팀 프로젝트의 첫 제출물이며 마감이 3일 남았습니다. 평가 직결 항목으로 보아 high로 분류했습니다. 근거 [2], [3]",
+     "source": "doc",
+     "due_text": "2026년 11월 26일(목) 23:59"
+    },
+    {
+     "title": "사내 메일 및 그룹웨어 비밀번호 변경",
+     "due_date": "2026-11-30",
+     "priority": "medium",
+     "category": "업무",
+     "est_minutes": 10,
+     "reason": "두 시스템 비밀번호를 모두 변경해야 합니다. 마감까지 7일 남았습니다. 근거 [1]",
+     "source": "doc",
+     "due_text": "2026년 11월 30일(월)"
+    },
+    {
+     "title": "[데이터분석입문] 중간 점검 Q&A 참여 (LIVE 강의실, 팀별 5분)",
+     "due_date": "2026-12-01",
+     "priority": "low",
+     "category": "학업",
+     "est_minutes": 30,
+     "reason": "프로젝트 일정에 포함된 항목입니다. 마감까지 8일 남았고 문서에 평가 반영이 명시되어 있지 않아 low로 분류했습니다. 팀별 5분 발표이므로 준 근거 [3]",
+     "source": "doc",
+     "due_text": "2026년 12월 1일(화)"
+    },
+    {
+     "title": "[데이터분석입문] 최종 보고서 제출 (PDF, 10쪽 이내)",
+     "due_date": "2026-12-10",
+     "priority": "high",
+     "category": "학업",
+     "est_minutes": 600,
+     "reason": "기말 평가를 대체하는 팀 프로젝트 보고서이므로 평가 직결입니다. 근거 [2], [3]",
+     "source": "doc",
+     "due_text": "2026년 12월 10일(목) 23:59"
+    },
+    {
+     "title": "[데이터분석입문] 발표 영상 업로드",
+     "due_date": null,
+     "priority": "high",
+     "category": "학업",
+     "est_minutes": 180,
+     "reason": "발표는 기말 평가 항목이라 평가 직결입니다. 다만 검색된 문서의 해당 부분이 '발표 영상 업로드 20'에서 끊겨 있어 정확한 마감일을 알 수 없 근거 [3]",
+     "source": "doc"
+    },
+    {
+     "title": "정보보안 온라인 교육 이수 (사내 LMS, 약 40분)",
+     "due_date": "2026-12-11",
+     "priority": "low",
+     "category": "업무",
+     "est_minutes": 40,
+     "reason": "사내 LMS에서 수강해야 합니다. 마감까지 18일 남았습니다. 근거 [1]",
+     "source": "doc",
+     "due_text": "2026년 12월 11일(금)"
+    }
+   ],
+   "hits": [
+    {
+     "doc_name": "notice_security.txt",
+     "page": 1,
+     "score": 0.522
+    },
+    {
+     "doc_name": "course_notice.pdf",
+     "page": 1,
+     "score": 0.512
+    },
+    {
+     "doc_name": "course_notice.pdf",
+     "page": 1,
+     "score": 0.507
+    },
+    {
+     "doc_name": "notice_security.txt",
+     "page": 1,
+     "score": 0.505
+    }
+   ]
+  }
+ ]
+}

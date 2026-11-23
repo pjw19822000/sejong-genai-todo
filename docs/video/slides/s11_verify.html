@@ -1,0 +1,13 @@
+<html><head><meta charset='utf-8'><style>*{box-sizing:border-box}body{margin:0;width:1280px;height:720px;font-family:'Noto Sans CJK KR','Gothic A1',sans-serif;
+background:linear-gradient(135deg,#eef2ff,#faf5ff);color:#1f2937;display:flex;flex-direction:column;padding:56px 72px}
+h1{font-size:46px;margin:0 0 14px;color:#3730a3}h2{font-size:34px;margin:0 0 22px;color:#3730a3}
+.sub{font-size:22px;color:#4b5563}.tag{display:inline-block;background:#4f46e5;color:#fff;border-radius:20px;padding:6px 16px;font-size:18px;margin-right:8px}
+ul{font-size:25px;line-height:1.75;margin:0;padding-left:30px}li b{color:#4338ca}
+table{border-collapse:collapse;font-size:20px;width:100%;background:#fff}th,td{border:1px solid #c7d2fe;padding:9px 12px;text-align:center}
+th{background:#4f46e5;color:#fff}td:first-child{text-align:left;font-weight:600}.good{color:#047857;font-weight:700}.bad{color:#b91c1c;font-weight:700}
+.note{font-size:17px;color:#6b7280;margin-top:14px}.box{background:#fff;border-radius:16px;padding:22px 28px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.cols{display:flex;gap:28px}.cols>div{flex:1}</style></head><body><h2>검증과 오류 수정</h2><div class="cols"><div class="box"><ul style="font-size:22px">
+<li>테스트 문장 7개 + <b>홀드아웃</b> 5개</li><li>회의록 2건: 담당자·마감 <b>8/8</b></li>
+<li>문서 질문 6개: RAG <b>6/6</b>, LLM 단독 0/6</li><li>Chunk 150자·Top-2 → 7건 중 3건만 찾음</li><li>pytest 11개 통과</li></ul></div>
+<div class="box"><ul style="font-size:20px"><li>요일 계산 오류 → 날짜표 → 코드 계산</li><li>주입 예시가 진짜 할 일까지 지움 → 코드 필터</li>
+<li>"운동해야지"를 바람으로 빼 버림 → 규칙 수정</li><li>Claude 응답 잘림 → max_tokens 조정</li><li>Chroma 읽기 전용 오류 → 컬렉션 초기화</li></ul></div></div></body></html>

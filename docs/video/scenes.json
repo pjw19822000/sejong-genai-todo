@@ -1,0 +1,14 @@
+[
+ {"id": "s01", "title": "소개", "type": "slide", "src": "slides/s01_title.png", "target_sec": 20},
+ {"id": "s02", "title": "기획 의도", "type": "slide", "src": "slides/s02_plan.png", "target_sec": 40},
+ {"id": "s03", "title": "구조와 수업 연결", "type": "slide", "src": "slides/s03_arch.png", "target_sec": 42},
+ {"id": "s04", "title": "기본 To-Do 기능", "type": "screen", "src": "scenes/s04_crud.webm", "target_sec": 25},
+ {"id": "s05", "title": "자연어 입력 V1 vs V4", "type": "screen", "src": "scenes/s05_parse.webm", "target_sec": 50},
+ {"id": "s06", "title": "프롬프트 개선 과정", "type": "slide", "src": "slides/s06_prompt.png", "target_sec": 60},
+ {"id": "s07", "title": "회의록에서 할 일 찾기", "type": "screen", "src": "scenes/s07_meeting.webm", "target_sec": 40},
+ {"id": "s08", "title": "문서에서 할 일 찾기", "type": "screen", "src": "scenes/s08_docs.webm", "target_sec": 45},
+ {"id": "s09", "title": "문서에 질문하기", "type": "screen", "src": "scenes/s09_ask.webm", "target_sec": 30},
+ {"id": "s10", "title": "오늘의 브리핑", "type": "screen", "src": "scenes/s10_brief.webm", "target_sec": 20},
+ {"id": "s11", "title": "검증과 오류 수정", "type": "slide", "src": "slides/s11_verify.png", "target_sec": 37},
+ {"id": "s12", "title": "회고와 마무리", "type": "slide", "src": "slides/s12_end.png", "target_sec": 25}
+]

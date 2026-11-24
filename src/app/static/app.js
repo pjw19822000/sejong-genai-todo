@@ -98,30 +98,70 @@ $("#meeting-run").onclick = (e) => busy(e.target, async () => {
   const head = `<div class="card"><h4>📝 회의 요약</h4>${esc(r.summary)}
     ${r.decisions?.length ? `<h4 style="margin-top:8px">확정 사항</h4><ul>${r.decisions.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>` : ""}
     ${r.open_issues?.length ? `<h4>미결 안건</h4><ul>${r.open_issues.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>` : ""}
-    <div class="muted">${r.latency}초</div></div>`;
+    <div class="muted">${r.latency}초</div></div>${checksHtml("✅ 품질 점검 (원문 대조)", (r.checks || []).map((c) => ({ check: `${c.owner} · ${c.item}`, ok: c.ok, detail: c.ok ? `마감 ${c.due}` : c.issues.join(", ") })))}`;
   renderCandidates($("#meeting-result"), r.action_items, head);
 });
 
 // ── 문서 RAG ──
 async function loadDocs() {
   const docs = await api("/api/docs");
-  $("#doc-list").innerHTML = docs.map((d) => `<li>${esc(d.doc_name)} <span class="muted">(${d.chunks}개 조각)</span></li>`).join("") || `<li class="muted">업로드된 문서 없음</li>`;
+  $("#doc-list").innerHTML = docs.map((d) => `<li>${esc(d.title || d.doc_name)} <span class="tag">${esc(d.version)}</span>${d.latest ? "" : '<span class="tag">구버전</span>'}
+    <span class="muted">${esc(d.department)} · 공개: ${esc(d.access)} · ${d.chunks}개 조각</span></li>`).join("") || `<li class="muted">업로드된 문서 없음</li>`;
 }
 $("#doc-upload").onclick = (e) => busy(e.target, async () => {
   const f = $("#doc-file").files[0]; if (!f) throw new Error("파일을 선택하세요");
   const fd = new FormData(); fd.append("file", f);
+  fd.append("title", $("#doc-title").value); fd.append("department", $("#doc-dept").value);
+  fd.append("version", $("#doc-ver").value || "v1"); fd.append("access", $("#doc-access").value);
   const r = await api("/api/docs", { method: "POST", body: fd });
   toast(`${r.doc_name}: ${r.chunks}개 조각 저장`); loadDocs();
 });
-const hitsHtml = (hits) => hits.length ? `<details><summary class="muted">검색된 근거 ${hits.length}개 보기</summary>${hits.map((h, i) => `<div class="hit">[${i + 1}] ${esc(h.doc_name)} p.${h.page} · 유사도 ${h.score}<br>${esc(h.text.slice(0, 160))}…</div>`).join("")}</details>` : "";
+const hitsHtml = (hits) => hits.length ? `<details><summary class="muted">검색된 근거 ${hits.length}개 보기</summary>${hits.map((h, i) => `<div class="hit">[${i + 1}] ${esc(h.title || h.doc_name)} ${esc(h.version || "")}${h.outdated ? " (구버전)" : ""} · ${esc(h.department || "")} · p.${h.page} · 유사도 ${h.score}<br>${esc(h.text.slice(0, 160))}…</div>`).join("")}</details>` : "";
 $("#doc-extract").onclick = (e) => busy(e.target, async () => {
   const r = await api("/api/docs/extract", { method: "POST", body: JSON.stringify({ top_k: +$("#doc-k").value }) });
   renderCandidates($("#doc-result"), r.tasks, `<div class="muted">${r.latency ?? "-"}초</div>${hitsHtml(r.hits)}`);
 });
 $("#doc-ask").onclick = (e) => busy(e.target, async () => {
-  const r = await api("/api/docs/ask", { method: "POST", body: JSON.stringify({ question: $("#doc-q").value, top_k: +$("#doc-k").value }) });
-  $("#doc-result").innerHTML = `<div class="card"><h4>💬 답변</h4>${esc(r.answer)}<div class="muted">${r.latency}초</div>${hitsHtml(r.hits)}</div>`;
+  const role = $("#doc-role").value || null;
+  const r = await api("/api/docs/ask", { method: "POST", body: JSON.stringify({ question: $("#doc-q").value, top_k: +$("#doc-k").value, role }) });
+  const src = (r.sources || []).length ? `<div class="muted">📎 출처: ${r.sources.map(esc).join(" / ")}</div>` : "";
+  const notes = (r.notes || []).map((n) => `<div class="bad" style="font-size:13px">${esc(n)}</div>`).join("");
+  $("#doc-result").innerHTML = `<div class="card"><h4>💬 답변 <span class="muted">(권한: ${esc(role || "관리자")})</span></h4>${esc(r.answer)}${src}${notes}<div class="muted">${r.latency}초</div>${hitsHtml(r.hits)}</div>`;
 });
+
+// ── 점검표 공통 ──
+function checksHtml(title, rows) {
+  if (!rows.length) return "";
+  const mark = (ok) => ok === null ? '<span class="na">👀 사람 확인</span>' : ok ? '<span class="ok">✔ 통과</span>' : '<span class="bad">⚠ 주의</span>';
+  return `<div class="card"><h4>${title}</h4><table class="checks">${rows.map((r) => `<tr><td style="width:34%">${esc(r.check)}</td><td style="width:16%">${mark(r.ok)}</td><td>${esc(r.detail)}</td></tr>`).join("")}</table></div>`;
+}
+
+// ── 업무 자동화 에이전트 (12주차 3교시) ──
+$("#agent-sample").onclick = async () => { $("#agent-text").value = await (await fetch("/static/sample_meeting.txt")).text(); };
+$("#agent-run").onclick = (e) => busy(e.target, async () => {
+  const r = await api("/api/agent/run", { method: "POST", body: JSON.stringify({ goal: $("#agent-goal").value, text: $("#agent-text").value }) });
+  const steps = `<div class="card"><h4>🧭 작업 분해와 실행 (${esc(r.plan_method)} · ${r.latency}초)</h4>${r.steps.map((s, i) => `<div class="step"><span class="n">${i + 1}</span>
+    <div><b>${esc(s.name)}</b> <code>${esc(s.tool)}</code> — ${s.status === "완료" ? "✅" : "❌"} ${esc(s.output)} <span class="muted">${s.sec}초</span><br><span class="muted">${esc(s.why)}</span></div></div>`).join("")}</div>`;
+  const mail = r.email_draft ? `<div class="card"><h4>✉️ 후속 메일 초안 (발송하지 않음 — 확인 후 직접 보내세요)</h4><textarea rows="8" readonly>${esc(r.email_draft)}</textarea></div>` : "";
+  const todos = (r.todos || []).map((t) => ({ ...t, reason: t.check }));
+  renderCandidates($("#agent-result"), todos, steps + checksHtml("🛡️ 안전 점검", r.safety || []) + mail);
+});
+
+// ── 콘텐츠 생성 (13주차) ──
+function contentHtml(r) {
+  const d = r.data;
+  if (r.kind === "blog") return `<div class="card"><h4>📰 ${esc(d.title)}</h4><p>${esc(d.intro)}</p>${(d.sections || []).map((s) => `<b>${esc(s.heading)}</b><p>${esc(s.body)}</p>`).join("")}<p>${esc(d.closing)}</p><div class="muted">${(d.hashtags || []).map(esc).join(" ")}</div></div>`;
+  if (r.kind === "promo") return `<div class="card"><h4>📣 채널별 홍보 문구</h4>${(d.variants || []).map((v) => `<div class="hit"><b>${esc(v.channel)}</b> ${esc(v.text || "")}${v.headline ? `<b>${esc(v.headline)}</b> · ${esc(v.sub)}` : ""}</div>`).join("")}</div>`;
+  if (r.kind === "script") return `<div class="card"><h4>🎬 ${esc(d.title)}</h4><table class="checks">${(d.scenes || []).map((s) => `<tr><td>#${s.no} · ${s.seconds}초</td><td>${esc(s.visual)}</td><td><b>${esc(s.narration)}</b><br><span class="muted">자막: ${esc(s.caption)}</span></td></tr>`).join("")}</table></div>`;
+  return `<div class="card"><h4>🖼️ 썸네일 프롬프트 개선 (글자: "${esc(d.headline_text)}" — 나중에 사람이 편집)</h4>${(d.versions || []).map((v) => `<div class="hit"><b>${esc(v.version)}</b> <span class="tag">+ ${esc(v.added)}</span><br>${esc(v.prompt_ko)}<br><span class="muted">${esc(v.prompt_en)}</span></div>`).join("")}</div>`;
+}
+$("#ct-run").onclick = (e) => busy(e.target, async () => {
+  const body = { kind: $("#ct-kind").value, source: $("#ct-source").value, audience: $("#ct-audience").value,
+    purpose: $("#ct-purpose").value, tone: $("#ct-tone").value, length: +$("#ct-length").value };
+  const r = await api("/api/content", { method: "POST", body: JSON.stringify(body) });
+  $("#ct-result").innerHTML = `<div class="muted">${esc(r.label)} · 근거: ${r.source === "week" ? "이번 주 완료한 일" : "서비스 소개 자료"} · ${r.latency}초</div>` + contentHtml(r) + checksHtml("✅ 자동 점검", r.checks);
+});
+$("#ct-kind").onchange = () => { $("#ct-length").value = $("#ct-kind").value === "script" ? 60 : 600; };
 
 // ── 브리핑 ──
 $("#brief-run").onclick = (e) => busy(e.target, async () => {

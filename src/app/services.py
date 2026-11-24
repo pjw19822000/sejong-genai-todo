@@ -145,19 +145,34 @@ def extract_from_docs(query: str = "이 문서에서 내가 해야 할 일과 �
     return {"tasks": tasks, "hits": hits, "raw": raw, "latency": latency}
 
 
-def ask_docs(question: str, top_k: int = 4, use_rag: bool = True) -> dict:
+def ask_docs(question: str, top_k: int = 4, use_rag: bool = True, role: str | None = None,
+             prompt: str = "v2") -> dict:
+    """문서 QA. role(전체/팀/관리자)을 주면 그 역할이 볼 수 있는 문서만 검색한다 (12주차 1교시 접근 권한).
+    답변 뒤에는 코드가 출처(제목·버전·부서)와 구버전 주의 문구를 붙인다 → LLM 이 출처를 빠뜨려도 항상 표시."""
     t0 = time.time()
     if not use_rag:
         answer = llm.call_llm(question, prompts.NO_RAG_QA_SYSTEM)
         return {"answer": answer, "hits": [], "latency": round(time.time() - t0, 2)}
-    hits = rag.search(question, top_k=top_k)
+    hits = rag.search(question, top_k=top_k, role=role)
     if not hits:
-        return {"answer": "업로드된 문서가 없습니다.", "hits": [], "latency": 0}
+        msg = "업로드된 문서가 없습니다." if not role else f"'{role}' 권한으로 볼 수 있는 문서에서 찾지 못했습니다."
+        return {"answer": msg, "hits": [], "latency": 0, "sources": [], "notes": []}
+    system = prompts.RAG_QA_SYSTEM_V2 if prompt == "v2" else prompts.RAG_QA_SYSTEM
     user = prompts.RAG_QA_USER.format(context=rag.format_context(hits), query=question)
-    answer = llm.call_llm(user, prompts.RAG_QA_SYSTEM)
+    answer = llm.call_llm(user, system)
     latency = round(time.time() - t0, 2)
-    db.log_ai("rag_qa", "v1", question, answer, True, latency)
-    return {"answer": answer, "hits": hits, "latency": latency}
+    cited = sorted({int(n) for n in re.findall(r"\[(\d+)\]", answer) if 0 < int(n) <= len(hits)})
+    sources, notes = [], []
+    for i in cited:
+        h = hits[i - 1]
+        src = f"[{i}] {h.get('title', h['doc_name'])} {h.get('version', '')} · {h.get('department', '')}"
+        if h.get("written"):
+            src += f" · {h['written']}"
+        sources.append(src)
+        if h.get("outdated"):
+            notes.append(f"⚠️ [{i}]은 구버전 문서입니다. 최신 버전을 확인하세요.")
+    db.log_ai("rag_qa", prompt, question, answer, True, latency)
+    return {"answer": answer, "hits": hits, "latency": latency, "sources": sources, "notes": notes, "role": role}
 
 
 # ── 3. 회의록 → 요약 + 액션 아이템 ───────────────────────────

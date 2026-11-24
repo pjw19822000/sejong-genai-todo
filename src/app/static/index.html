@@ -19,6 +19,8 @@
       <button data-tab="nl" class="active">✍️ 자연어 입력</button>
       <button data-tab="meeting">🎙️ 회의록</button>
       <button data-tab="docs">📄 문서(RAG)</button>
+      <button data-tab="agent">🤖 업무 자동화</button>
+      <button data-tab="content">✨ 콘텐츠</button>
     </nav>
 
     <div id="tab-nl" class="tab active">
@@ -44,12 +46,44 @@
     <div id="tab-docs" class="tab">
       <label>PDF / TXT 문서 업로드</label>
       <div class="row"><input type="file" id="doc-file" accept=".pdf,.txt,.md"><button id="doc-upload">업로드</button></div>
+      <div class="row meta">
+        <input id="doc-title" placeholder="문서 제목" style="flex:2">
+        <input id="doc-dept" placeholder="부서" style="flex:1">
+        <input id="doc-ver" placeholder="버전" value="v1" style="width:64px">
+        <select id="doc-access" title="공개 범위"><option>전체</option><option>팀</option><option>관리자</option></select>
+      </div>
       <ul id="doc-list" class="doclist"></ul>
       <div class="row"><button id="doc-extract" class="primary">문서에서 할 일 찾기</button>
         <label class="inline">Top-k <input id="doc-k" type="number" value="4" min="1" max="10" style="width:52px"></label></div>
       <label>문서에 질문하기</label>
-      <div class="row"><input id="doc-q" type="text" placeholder="예) 최종 보고서 분량은 몇 쪽이야?" style="flex:1"><button id="doc-ask">질문</button></div>
+      <div class="row"><input id="doc-q" type="text" placeholder="예) 최종 보고서 분량은 몇 쪽이야?" style="flex:1">
+        <select id="doc-role" title="질문하는 사람의 권한"><option value="">권한: 관리자</option><option value="전체">권한: 전체</option><option value="팀">권한: 팀</option></select>
+        <button id="doc-ask">질문</button></div>
       <div id="doc-result" class="result"></div>
+    </div>
+
+    <div id="tab-agent" class="tab">
+      <label>목표 (에이전트가 작업을 나눠서 도구로 처리합니다)</label>
+      <input id="agent-goal" value="회의록을 정리해서 담당자별 할 일과 참석자에게 보낼 후속 메일 초안을 만들어 줘">
+      <label>회의록</label>
+      <textarea id="agent-text" rows="7" placeholder="회의 내용을 붙여 넣으세요"></textarea>
+      <div class="row"><button id="agent-sample">예시 회의록 넣기</button><button id="agent-run" class="primary">에이전트 실행</button></div>
+      <div id="agent-result" class="result"></div>
+    </div>
+
+    <div id="tab-content" class="tab">
+      <div class="row">
+        <label class="inline">종류 <select id="ct-kind"><option value="blog">블로그 글</option><option value="promo">홍보 문구 3종</option><option value="script">1분 영상 대본</option><option value="thumbnail">썸네일 프롬프트 V1~V4</option></select></label>
+        <label class="inline">근거 <select id="ct-source"><option value="service">서비스 소개 자료</option><option value="week">이번 주 완료한 일</option></select></label>
+      </div>
+      <div class="row">
+        <input id="ct-audience" value="일과 학업을 함께 하는 직장인 학생" title="대상" style="flex:2">
+        <input id="ct-purpose" value="서비스 소개와 사용 유도" title="목적" style="flex:2">
+        <input id="ct-tone" value="친근하지만 신뢰감 있게" title="톤" style="flex:2">
+        <input id="ct-length" type="number" value="600" title="길이(자 또는 초)" style="width:72px">
+      </div>
+      <div class="row"><button id="ct-run" class="primary">콘텐츠 생성 + 자동 점검</button></div>
+      <div id="ct-result" class="result"></div>
     </div>
   </section>
 

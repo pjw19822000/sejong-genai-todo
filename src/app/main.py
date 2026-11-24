@@ -9,12 +9,12 @@ import tempfile
 from pathlib import Path
 from typing import Literal, Optional
 
-from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import config, db, llm, rag, services
+from . import automation, config, content, db, llm, rag, services
 
 app = FastAPI(title="AI To-Do 비서", version="1.0")
 STATIC = Path(__file__).parent / "static"
@@ -72,6 +72,21 @@ class AskReq(BaseModel):
     question: str
     top_k: int = 4
     use_rag: bool = True
+    role: Optional[Literal["전체", "팀", "관리자"]] = None  # 12주차 1교시: 질문하는 사람의 권한
+
+
+class AgentReq(BaseModel):  # 12주차 3교시: 업무 자동화 에이전트
+    goal: str = "회의록을 정리해서 담당자별 할 일과 참석자에게 보낼 후속 메일 초안을 만들어 줘"
+    text: str
+
+
+class ContentReq(BaseModel):  # 13주차: 콘텐츠 생성
+    kind: Literal["blog", "promo", "script", "thumbnail"]
+    source: Literal["service", "week"] = "service"
+    audience: str = Field(default="일과 학업을 함께 하는 직장인 학생", max_length=60)
+    purpose: str = Field(default="서비스 소개와 사용 유도", max_length=60)
+    tone: str = Field(default="친근하지만 신뢰감 있게", max_length=40)
+    length: int = Field(default=600, ge=30, le=2000)
 
 
 def _require_text(text: str):
@@ -148,6 +163,8 @@ def ai_parse(req: ParseReq):
 def ai_meeting(req: MeetingReq):
     _require_text(req.text)
     result = _llm_guard(services.summarize_meeting, req.text, req.version)
+    if req.version == "v2":  # 12주차 2교시: 담당자·마감일·추측 여부를 원문과 대조한 점검표
+        result["checks"] = automation.check_meeting(result, req.text)
     if req.save:
         result["saved"] = _save(result["action_items"])
     return result
@@ -174,14 +191,16 @@ def ai_briefing():
 
 # ── 문서 RAG ──
 @app.post("/api/docs", dependencies=[Depends(check_key)])
-def upload_doc(file: UploadFile = File(...)):
+def upload_doc(file: UploadFile = File(...), title: str = Form(""), department: str = Form(""),
+               version: str = Form("v1"), written: str = Form(""), access: str = Form("전체")):
     name = Path(file.filename or "doc.txt").name
     if Path(name).suffix.lower() not in (".pdf", ".txt", ".md"):
         raise HTTPException(400, "PDF, TXT, MD 파일만 올릴 수 있습니다.")
     with tempfile.NamedTemporaryFile(delete=False, suffix=Path(name).suffix) as tmp:
         shutil.copyfileobj(file.file, tmp)
     try:
-        return _llm_guard(rag.ingest, tmp.name, name)
+        meta = {"title": title, "department": department, "version": version, "written": written, "access": access}
+        return _llm_guard(rag.ingest, tmp.name, name, meta)
     except ValueError as e:
         raise HTTPException(400, str(e))
     finally:
@@ -210,4 +229,22 @@ def docs_extract(req: DocExtractReq):
 @app.post("/api/docs/ask", dependencies=[Depends(check_key)])
 def docs_ask(req: AskReq):
     _require_text(req.question)
-    return _llm_guard(services.ask_docs, req.question, req.top_k, req.use_rag)
+    return _llm_guard(services.ask_docs, req.question, req.top_k, req.use_rag, req.role)
+
+
+# ── 업무 자동화 에이전트 (12주차 3교시) ──
+@app.post("/api/agent/run", dependencies=[Depends(check_key)])
+def agent_run(req: AgentReq):
+    _require_text(req.text)
+    _require_text(req.goal)
+    return _llm_guard(automation.run_agent, req.goal, req.text)
+
+
+# ── 콘텐츠 생성 (13주차) ──
+@app.post("/api/content", dependencies=[Depends(check_key)])
+def content_make(req: ContentReq):
+    try:
+        content.load_facts(req.source)  # 근거 자료가 없으면(완료한 할 일 0개) 400 으로 안내
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return _llm_guard(content.generate, req.kind, req.source, req.audience, req.purpose, req.tone, req.length)

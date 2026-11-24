@@ -6,7 +6,7 @@ header h1{margin:0;font-size:24px}header .sub{margin:4px 0 0;opacity:.9;font-siz
 main{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:18px 28px}
 .panel{background:#fff;border-radius:14px;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
 .tabs{display:flex;gap:6px;margin-bottom:12px}
-.tabs button{flex:1;background:#eef2ff;border:none;padding:10px;border-radius:10px;cursor:pointer;font-size:14px}
+.tabs button{flex:1;background:#eef2ff;border:none;padding:10px 4px;border-radius:10px;cursor:pointer;font-size:13px}
 .tabs button.active{background:#4f46e5;color:#fff}
 .tab{display:none}.tab.active{display:block}
 label{display:block;font-weight:600;font-size:13px;margin:8px 0 4px}label.inline{display:inline-flex;gap:6px;align-items:center;font-weight:500;margin:0}
@@ -34,3 +34,8 @@ pre{white-space:pre-wrap;font-size:12px;background:#111827;color:#e5e7eb;padding
 .toast.show{opacity:1}
 .hit{font-size:12px;color:#374151;border-left:3px solid #a5b4fc;padding-left:8px;margin:4px 0}
 @media(max-width:900px){main{grid-template-columns:1fr}}
+.checks{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}.checks td{border-top:1px solid #eee;padding:4px 6px;vertical-align:top}
+.ok{color:#059669;font-weight:700}.bad{color:#dc2626;font-weight:700}.na{color:#6b7280}
+.step{display:flex;gap:8px;align-items:baseline;font-size:13px;padding:3px 0}.step .n{background:#4f46e5;color:#fff;border-radius:50%;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;flex:none}
+.meta input,.meta select{font-size:12.5px;padding:6px}
+.tag{font-size:11px;background:#fef3c7;color:#92400e;padding:1px 6px;border-radius:6px;margin-left:4px}

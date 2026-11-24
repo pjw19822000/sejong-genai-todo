@@ -17,6 +17,9 @@
 | 음성 → 텍스트 | 회의 음성 파일을 STT로 변환 (OpenAI 키 필요) | 9주차 STT |
 | 오늘의 브리핑 | 미완료 할 일로 오늘 실행 계획 제안 | 2주차 서비스형 프롬프트 |
 | API 서버 | FastAPI + Pydantic + API 키 헤더 인증 + 오류 처리 | 10주차 FastAPI 기반 AI API 서버 |
+| 사내 문서 QA (권한·버전) | 업로드 때 제목·부서·버전·공개 범위 저장, 권한별 검색, 최신 버전 우선, 출처 표시 | 12주차 1교시 |
+| 업무 자동화 에이전트 | 목표+회의록 → 계획 → 도구 실행 → 담당자별 할 일·후속 메일 **초안**(발송 없음) → 안전 점검 | 12주차 2·3교시 |
+| 콘텐츠 생성 | 블로그·홍보 3종·1분 영상 대본·썸네일 프롬프트 V1~V4 + 과장·근거 없는 숫자·형식·길이 자동 점검 | 13주차 1~3교시 |
 
 ## 폴더 구조
 ```
@@ -67,6 +70,7 @@ python experiments/run_experiments.py meeting            # 회의록 V1 vs V2
 python experiments/run_experiments.py rag                # RAG Top-k 비교, 테스트 질문표
 EXP_TAG=claude python experiments/make_report.py         # 결과표(md) 생성
 python experiments/capture_screens.py                    # 실행 화면 캡처 (서버 실행 중일 때)
+EXP_TAG=claude python experiments/run_week12_13.py       # 12~13주차: 업무 자동화·문서 QA(권한·버전)·콘텐츠 → results/<EXP_TAG>/week12_13.md
 ```
 
 ## 포트폴리오·시연 영상 만들기

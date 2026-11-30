@@ -153,6 +153,8 @@ function contentHtml(r) {
   if (r.kind === "blog") return `<div class="card"><h4>📰 ${esc(d.title)}</h4><p>${esc(d.intro)}</p>${(d.sections || []).map((s) => `<b>${esc(s.heading)}</b><p>${esc(s.body)}</p>`).join("")}<p>${esc(d.closing)}</p><div class="muted">${(d.hashtags || []).map(esc).join(" ")}</div></div>`;
   if (r.kind === "promo") return `<div class="card"><h4>📣 채널별 홍보 문구</h4>${(d.variants || []).map((v) => `<div class="hit"><b>${esc(v.channel)}</b> ${esc(v.text || "")}${v.headline ? `<b>${esc(v.headline)}</b> · ${esc(v.sub)}` : ""}</div>`).join("")}</div>`;
   if (r.kind === "script") return `<div class="card"><h4>🎬 ${esc(d.title)}</h4><table class="checks">${(d.scenes || []).map((s) => `<tr><td>#${s.no} · ${s.seconds}초</td><td>${esc(s.visual)}</td><td><b>${esc(s.narration)}</b><br><span class="muted">자막: ${esc(s.caption)}</span></td></tr>`).join("")}</table></div>`;
+  if (r.kind === "detail") return `<div class="card"><h4>🛍️ ${esc(d.one_line)}</h4><ol>${(d.benefits || []).map((b) => `<li>${esc(b)}</li>`).join("")}</ol><p>${esc(d.detail)}</p><b>사용 전 확인할 점</b><ul>${(d.before_use || []).map((b) => `<li>${esc(b)}</li>`).join("")}</ul></div>`
+    + (r.fixes?.length ? `<div class="card"><h4>✏️ 근거 없는 문장 → 자동 수정 (${r.fixes.length}개)</h4><table class="checks">${r.fixes.map((f) => `<tr><td><s>${esc(f.before)}</s></td><td>${esc(f.why)}</td><td>${esc(f.after_check)}</td></tr>`).join("")}</table></div>` : `<div class="card muted">근거 대조: 모든 문장에 근거가 있어 수정하지 않았습니다.</div>`);
   return `<div class="card"><h4>🖼️ 썸네일 프롬프트 개선 (글자: "${esc(d.headline_text)}" — 나중에 사람이 편집)</h4>${(d.versions || []).map((v) => `<div class="hit"><b>${esc(v.version)}</b> <span class="tag">+ ${esc(v.added)}</span><br>${esc(v.prompt_ko)}<br><span class="muted">${esc(v.prompt_en)}</span></div>`).join("")}</div>`;
 }
 $("#ct-run").onclick = (e) => busy(e.target, async () => {
@@ -162,6 +164,30 @@ $("#ct-run").onclick = (e) => busy(e.target, async () => {
   $("#ct-result").innerHTML = `<div class="muted">${esc(r.label)} · 근거: ${r.source === "week" ? "이번 주 완료한 일" : "서비스 소개 자료"} · ${r.latency}초</div>` + contentHtml(r) + checksHtml("✅ 자동 점검", r.checks);
 });
 $("#ct-kind").onchange = () => { $("#ct-length").value = $("#ct-kind").value === "script" ? 60 : 600; };
+
+// ── 14주차: 조건 기반 할 일 추천 · 사용자 후기 분석 ──
+const list = (v) => v.split(",").map((x) => x.trim()).filter(Boolean);
+$("#rc-run").onclick = (e) => busy(e.target, async () => {
+  const days = $("#rc-days").value;
+  const body = { minutes: +$("#rc-min").value || null, purpose: $("#rc-purpose").value || null, due_within_days: days === "" ? null : +days,
+    prefer: list($("#rc-prefer").value), exclude: list($("#rc-exclude").value), question: $("#rc-q").value };
+  const r = await api("/api/recommend", { method: "POST", body: JSON.stringify(body) });
+  if (r.status === "need_more_info") { $("#rc-result").innerHTML = `<div class="card">🙋 ${esc(r.question)}</div>`; return; }
+  const ex = `<h4>제외한 할 일과 이유</h4><table class="checks">${(r.excluded || []).map((x) => `<tr><td>${esc(x.title)}</td><td>${esc(x.reason)}</td><td class="muted">${x.by === "코드" ? "코드 필터" : "AI 판단"}</td></tr>`).join("")}</table>`;
+  if (r.status === "no_match") { $("#rc-result").innerHTML = `<div class="card">⚠️ ${esc(r.message)}${ex}</div>`; return; }
+  $("#rc-result").innerHTML = `<div class="card"><h4>추천 ${r.recommendations.length}개 (후보 ${r.candidates}개 · ${r.latency}초)</h4>${r.recommendations.map((x) => `<div class="hit"><b>${esc(x.title)}</b> <span class="tag">${(x.matched || []).map(esc).join(" · ")}</span><br>${esc(x.reason)}</div>`).join("")}
+    ${r.answer_to_question ? `<p>💬 ${esc(r.answer_to_question)}</p>` : ""}${ex}<h4>확인할 점</h4><ul>${(r.check_before || []).map((c) => `<li>${esc(c)}</li>`).join("")}</ul></div>` + checksHtml("✅ 추천 결과 점검", r.checks);
+});
+$("#rv-run").onclick = (e) => busy(e.target, async () => {
+  const r = await api("/api/reviews/analyze", { method: "POST" });
+  const a = r.analysis;
+  const items = (xs) => (xs || []).map((x) => `<li>${esc(x.text || x.issue)} <span class="muted">후기 ${(x.review_ids || []).join(", ")}</span></li>`).join("");
+  const sent = `<table class="checks"><tr><td>후기</td><td>사람</td><td>규칙(수업)</td><td>규칙(보완)</td><td>AI</td></tr>${r.sentiment_table.map((s) => `<tr><td>#${s.id}</td><td>${s.gold}</td><td>${s.rule_lecture}</td><td>${s.rule}</td><td>${esc(s.llm)}</td></tr>`).join("")}</table>`;
+  const head = `<div class="card"><h4>📝 ${esc(a.page_summary)}</h4><div class="muted">${esc(a.overall)} · ${r.latency}초</div>
+    <h4>장점</h4><ul>${items(a.pros)}</ul><h4>단점</h4><ul>${items(a.cons)}</ul><h4>반복 이슈</h4><ul>${items(a.repeated_issues)}</ul>
+    <div class="muted">${esc(a.caution)}</div><h4>감성 분류 비교</h4>${sent}</div>` + checksHtml("✅ 후기 분석 점검", r.checks);
+  renderCandidates($("#rv-result"), r.todos, head);
+});
 
 // ── 브리핑 ──
 $("#brief-run").onclick = (e) => busy(e.target, async () => {

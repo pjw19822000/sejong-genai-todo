@@ -21,6 +21,7 @@
       <button data-tab="docs">📄 문서(RAG)</button>
       <button data-tab="agent">🤖 업무 자동화</button>
       <button data-tab="content">✨ 콘텐츠</button>
+      <button data-tab="rec">🧭 추천·후기</button>
     </nav>
 
     <div id="tab-nl" class="tab active">
@@ -73,7 +74,7 @@
 
     <div id="tab-content" class="tab">
       <div class="row">
-        <label class="inline">종류 <select id="ct-kind"><option value="blog">블로그 글</option><option value="promo">홍보 문구 3종</option><option value="script">1분 영상 대본</option><option value="thumbnail">썸네일 프롬프트 V1~V4</option></select></label>
+        <label class="inline">종류 <select id="ct-kind"><option value="blog">블로그 글</option><option value="promo">홍보 문구 3종</option><option value="script">1분 영상 대본</option><option value="thumbnail">썸네일 프롬프트 V1~V4</option><option value="detail">서비스 상세 소개 (근거 대조)</option></select></label>
         <label class="inline">근거 <select id="ct-source"><option value="service">서비스 소개 자료</option><option value="week">이번 주 완료한 일</option></select></label>
       </div>
       <div class="row">
@@ -84,6 +85,24 @@
       </div>
       <div class="row"><button id="ct-run" class="primary">콘텐츠 생성 + 자동 점검</button></div>
       <div id="ct-result" class="result"></div>
+    </div>
+    <div id="tab-rec" class="tab">
+      <label>🧭 오늘 할 일 추천 — 조건을 정하면 내 할 일 중에서 골라 줍니다 (14주차 3교시)</label>
+      <div class="row">
+        <label class="inline">시간(분) <input id="rc-min" type="number" value="60" style="width:70px"></label>
+        <label class="inline">용도 <select id="rc-purpose"><option value="">선택 안 함</option><option>전체</option><option>학업</option><option>업무</option><option>생활</option><option>건강</option></select></label>
+        <label class="inline">마감 <input id="rc-days" type="number" placeholder="일 이내" style="width:70px"></label>
+      </div>
+      <div class="row">
+        <input id="rc-prefer" placeholder="선호 (쉼표로 구분, 예: 높은 우선순위)" style="flex:1">
+        <input id="rc-exclude" placeholder="제외할 단어 (예: 회의)" style="flex:1">
+      </div>
+      <div class="row"><input id="rc-q" placeholder="추가 질문 (선택)" style="flex:1"><button id="rc-run" class="primary">추천 받기</button></div>
+      <div id="rc-result" class="result"></div>
+      <hr>
+      <label>💬 사용자 후기 분석 — 가상 후기 10개를 요약하고 개선 과제를 할 일로 만듭니다 (14주차 2교시)</label>
+      <div class="row"><button id="rv-run" class="primary">후기 분석</button></div>
+      <div id="rv-result" class="result"></div>
     </div>
   </section>
 

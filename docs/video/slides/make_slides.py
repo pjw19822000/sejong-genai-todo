@@ -24,7 +24,7 @@ SLIDES = {
 <li><b>대상</b>: 일과 학업을 병행하는 사용자</li><li><b>입력</b>: 자연어 문장, 회의록, PDF·TXT</li>
 <li><b>출력</b>: 마감일·우선순위·카테고리가 붙은 To-Do</li><li><b>원칙</b>: AI는 제안, 저장은 사용자가 확인</li></ul></div></div>""",
 "s03_arch": """<h2>아키텍처와 수업 연결</h2><div style="display:flex;gap:24px;align-items:center"><img src="architecture.svg" style="height:560px;background:#fff;border-radius:12px">
-<div class="box" style="font-size:16px;line-height:1.6;min-width:330px;padding:18px 20px">1·2주차 LLM 호출·프롬프트<br>3~6주차 임베딩·Chroma·RAG·PDF<br>9주차 음성→텍스트→요약<br>10주차 FastAPI·인증·오류 처리<br><b style="color:#c2410c">12주차</b> 사내 문서 QA(메타데이터·권한·버전)<br>· 회의록 확인 필요 점검 · 업무 자동화 에이전트<br><b style="color:#c2410c">13주차</b> 블로그·홍보·영상 대본·썸네일<br>· 생성 결과 자동 점검</div></div>""",
+<div class="box" style="font-size:16px;line-height:1.6;min-width:330px;padding:18px 20px">1·2주차 LLM 호출·프롬프트<br>3~6주차 임베딩·Chroma·RAG·PDF<br>9주차 음성→텍스트→요약<br>10주차 FastAPI·인증·오류 처리<br><b style="color:#c2410c">12주차</b> 사내 문서 QA(메타데이터·권한·버전)<br>· 회의록 확인 필요 점검 · 업무 자동화 에이전트<br><b style="color:#c2410c">13주차</b> 블로그·홍보·영상 대본·썸네일<br>· 생성 결과 자동 점검<br><b style="color:#c2410c">14주차</b> 상황 맞춤 추천 · 후기 분석<br>· 근거 대조 서비스 소개</div></div>""",
 "s06_prompt": """<h2>프롬프트 V1 → V4 개선 결과 (테스트 7개 문장)</h2>
 <table><tr><th>지표</th><th>V1 막연한 지시</th><th>V2 역할+표</th><th>V3 시스템+JSON</th><th>V4 최종</th></tr>
 <tr><td>앱에 바로 저장 (JSON 성공)</td><td class="bad">0%</td><td class="bad">0%</td><td class="good">100%</td><td class="good">100%</td></tr>
@@ -36,13 +36,14 @@ SLIDES = {
 "s13_verify": """<h2>검증과 오류 수정</h2><div class="cols"><div class="box"><ul style="font-size:21px">
 <li>테스트 문장 7개 + <b>홀드아웃</b> 5개</li><li>회의록 2건: 담당자·마감 <b>8/8</b></li>
 <li>문서 질문 6개: RAG <b>6/6</b>, LLM 단독 0/6</li><li><b>업무 자동화</b> 회의록 3건: 담당자·마감 <b>11/11</b></li>
-<li><b>권한·버전</b> 질문 6개: <b>6/6</b> (수정 후)</li><li>콘텐츠 4종 자동 점검 통과 · pytest <b>18개</b> 통과</li></ul></div>
+<li><b>권한·버전</b> 질문 6개: <b>6/6</b> (수정 후)</li><li>콘텐츠 4종 자동 점검 통과</li><li><b>14주차</b> 추천 <b>5/5</b> · 후기 감성 LLM <b>9/10</b> · 소개 글 근거 <b>10/10</b></li><li>pytest <b>29개</b> 통과</li></ul></div>
 <div class="box"><ul style="font-size:19px"><li>요일 계산 오류 → 날짜표 → 코드 계산</li><li>주입 예시가 진짜 할 일까지 지움 → 코드 필터</li>
 <li>Claude 응답 잘림 → max_tokens 조정</li><li><b>관리자에게도 답 거절</b> → "권한은 코드가 이미 거름" 규칙</li>
-<li><b>대본 장면 시간(10·11초)을 근거 없는 숫자로 오탐</b> → 글자 값만 검사</li><li><b>대사가 장면 길이보다 김</b> → "초당 4자" 규칙</li></ul></div></div>""",
+<li><b>대본 장면 시간(10·11초)을 근거 없는 숫자로 오탐</b> → 글자 값만 검사</li><li><b>대사가 장면 길이보다 김</b> → "초당 4자" 규칙</li><li><b>제외 이유를 설명 못 함</b> → 코드가 뺀 목록을 프롬프트에 전달</li><li><b>가용 30분에 50분 추천 통과</b> → 합계 시간 검사</li></ul></div></div>""",
 "s14_end": """<div style="margin:auto 0"><h2>회고와 다음 단계</h2><div class="box"><ul>
 <li>프롬프트만으로 안 되는 부분은 <b>코드가 검증·계산</b>하도록 나누는 것이 핵심</li>
 <li>메일 발송·최종 저장처럼 되돌리기 어려운 일은 <b>사람이 확인</b></li>
+<li>추천·소개 글도 <b>AI가 쓰고 코드가 대조</b> — 근거 없는 문장은 고친 뒤 다시 확인</li>
 <li>다음: 반복 일정, 캘린더 연동, 알림, 음성 입력 실사용 테스트</li></ul></div>
 <div class="sub" style="margin-top:36px">GitHub: [저장소 주소] · 감사합니다</div></div>""",
 }

@@ -214,9 +214,51 @@ def s12_brief(r):
     r.pause(2500)
 
 
+def seed_week14_todos(r):
+    """14주차 추천 장면용 가상 할 일 7개를 API 로 넣습니다 (마감은 녹화하는 날 기준 상대 날짜)."""
+    from datetime import date, timedelta
+    today = date.today()
+    rows = [("통계 과제 제출하기", 1, "high", "학업", 90), ("발표 자료 검토하기", 2, "medium", "학업", 40),
+            ("팀 회의 준비하기", 1, "medium", "학업", 30), ("주간보고 메일 보내기", 0, "high", "업무", 20),
+            ("기말 리포트 개요 쓰기", 9, "low", "학업", 50), ("영어 단어 복습하기", None, "low", "학업", 15),
+            ("헬스장 등록 문의하기", 3, "low", "건강", 10)]
+    for title, d, pr, cat, mins in rows:
+        due = (today + timedelta(days=d)).isoformat() if d is not None else None
+        r.p.request.post(URL + "/api/todos", data={"title": title, "due_date": due, "priority": pr,
+                                                   "category": cat, "est_minutes": mins})
+    r.p.reload()
+    r.p.wait_for_timeout(1200)
+
+
+def s13_week14(r):
+    # 14주차: 조건 기반 추천(코드가 먼저 거름 → AI 가 이유와 함께 추천) → 후기 분석(반복 이슈 → 개선 할 일)
+    seed_week14_todos(r)
+    r.click("button[data-tab=rec]", 800)
+    r.p.fill("#rc-min", "60")
+    r.p.select_option("#rc-purpose", "학업")
+    r.type("#rc-days", "3")
+    r.type("#rc-exclude", "회의")
+    r.click("#rc-run")
+    r.wait_ai("#rc-run")
+    r.move("#rc-result")
+    r.pause(3000)
+    r.p.mouse.wheel(0, 350)
+    r.pause(3500)
+    r.p.mouse.wheel(0, -2000)
+    r.click("#rv-run")
+    r.wait_ai("#rv-run")
+    r.p.locator("#rv-result").scroll_into_view_if_needed()
+    r.move("#rv-result")
+    r.pause(3000)
+    r.p.mouse.wheel(0, 400)
+    r.pause(3000)
+    r.p.mouse.wheel(0, 500)
+    r.pause(3000)
+
+
 SCENES = {"s04_crud": s04_crud, "s05_parse": s05_parse, "s07_meeting": s07_meeting,
           "s08_docs": s08_docs, "s09_ask": s09_ask, "s10_agent": s10_agent, "s11_content": s11_content,
-          "s12_brief": s12_brief}
+          "s12_brief": s12_brief, "s13_week14": s13_week14}
 
 
 def save_mp4(webm, out, waits, keep=2.5, tail=0.5):

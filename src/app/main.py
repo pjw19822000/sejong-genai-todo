@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import automation, config, content, db, llm, rag, services
+from . import automation, config, content, db, feedback, llm, rag, recommend, services
 
 app = FastAPI(title="AI To-Do 비서", version="1.0")
 STATIC = Path(__file__).parent / "static"
@@ -81,12 +81,21 @@ class AgentReq(BaseModel):  # 12주차 3교시: 업무 자동화 에이전트
 
 
 class ContentReq(BaseModel):  # 13주차: 콘텐츠 생성
-    kind: Literal["blog", "promo", "script", "thumbnail"]
+    kind: Literal["blog", "promo", "script", "thumbnail", "detail"]
     source: Literal["service", "week"] = "service"
     audience: str = Field(default="일과 학업을 함께 하는 직장인 학생", max_length=60)
     purpose: str = Field(default="서비스 소개와 사용 유도", max_length=60)
     tone: str = Field(default="친근하지만 신뢰감 있게", max_length=40)
     length: int = Field(default=600, ge=30, le=2000)
+
+
+class RecommendReq(BaseModel):  # 14주차 3교시: 조건 기반 할 일 추천
+    minutes: Optional[int] = Field(default=None, ge=5, le=600)
+    purpose: Optional[str] = None
+    due_within_days: Optional[int] = Field(default=None, ge=0, le=60)
+    prefer: list[str] = []
+    exclude: list[str] = []
+    question: str = Field(default="", max_length=200)
 
 
 def _require_text(text: str):
@@ -248,3 +257,14 @@ def content_make(req: ContentReq):
     except ValueError as e:
         raise HTTPException(400, str(e))
     return _llm_guard(content.generate, req.kind, req.source, req.audience, req.purpose, req.tone, req.length)
+
+
+# ── 14주차: 사용자 후기 분석(2교시) · 조건 기반 할 일 추천(3교시) ──
+@app.post("/api/reviews/analyze", dependencies=[Depends(check_key)])
+def reviews_analyze():
+    return _llm_guard(feedback.analyze)
+
+
+@app.post("/api/recommend", dependencies=[Depends(check_key)])
+def recommend_todos(req: RecommendReq):
+    return _llm_guard(recommend.recommend, req.model_dump())

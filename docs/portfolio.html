@@ -66,10 +66,12 @@ img { max-width: 100%; border: 1px solid #e5e7eb; border-radius: 6px; margin: 6p
 <li>프롬프트 설계와 V1 → V4 개선 기록</li>
 <li>테스트 질문과 검증표</li>
 <li>12~13주차 추가 기능 — 사내 문서 QA · 업무 자동화 · 콘텐츠 생성</li>
+<li>14주차 추가 기능 — 서비스 상세 소개 · 후기 분석 · 조건 기반 추천</li>
 <li>오류 수정 과정</li>
 <li>실행 화면</li>
 <li>회고와 향후 개선</li>
 <li>실행 방법 · GitHub · 영상 링크</li>
+<li>제출 요건 점검표</li>
 </ol>
 <hr />
 <h2>1. 서비스 기획 의도</h2>
@@ -78,7 +80,7 @@ img { max-width: 100%; border: 1px solid #e5e7eb; border-radius: 6px; margin: 6p
 <p><strong>설계 원칙</strong>
 - <strong>AI는 제안, 저장은 사람이</strong>: AI 결과는 후보 카드로 보여 주고, 사용자가 확인·선택한 항목만 저장합니다.
 - <strong>지어내지 않기</strong>: 마감 표현이 없으면 날짜를 비워 두고, 문서에 없는 내용은 "문서에서 확인할 수 없습니다"라고 답합니다.
-- <strong>프롬프트 + 코드의 역할 나누기</strong>: LLM은 의미 파악, 날짜 계산·검증·주입 차단은 코드가 맡습니다 (5·8장에서 이 결정이 나온 과정을 기록).</p>
+- <strong>프롬프트 + 코드의 역할 나누기</strong>: LLM은 의미 파악, 날짜 계산·검증·주입 차단은 코드가 맡습니다 (5·9장에서 이 결정이 나온 과정을 기록).</p>
 <h2>2. 대상 사용자와 사용 시나리오</h2>
 <table>
 <thead>
@@ -116,6 +118,7 @@ img { max-width: 100%; border: 1px solid #e5e7eb; border-radius: 6px; margin: 6p
 <p><strong>시나리오 D — 아침</strong>: "오늘의 브리핑"을 누르면 남은 할 일 중 오늘 꼭 할 3가지를 이유와 함께 제안.</p>
 <p><strong>시나리오 E — 회의 후속 처리 (12주차)</strong>: 업무 자동화 에이전트에 회의록을 넣으면 담당자별 할 일과 후속 메일 <strong>초안</strong>이 나오고, 메일은 사용자가 확인해 직접 보냄.</p>
 <p><strong>시나리오 F — 서비스 소개 (13주차)</strong>: 블로그 글·홍보 문구·1분 영상 대본·썸네일 프롬프트를 만들고, 근거 없는 숫자·과장 표현은 코드가 먼저 걸러 냄.</p>
+<p><strong>시나리오 G — 지금 뭐 하지? (14주차)</strong>: "60분, 학업, 마감 3일 이내, 회의 제외"를 넣으면 조건에 안 맞는 할 일은 코드가 먼저 빼고, 남은 후보 중 하나를 이유와 함께 추천. 앱 후기 10개를 넣으면 반복 불편을 개선 할 일 후보로 바꿔 줌.</p>
 <h2>3. 아키텍처</h2>
 <p><img alt="아키텍처" src="images/architecture.svg" /></p>
 <table>
@@ -218,7 +221,17 @@ img { max-width: 100%; border: 1px solid #e5e7eb; border-radius: 6px; margin: 6p
 <tr>
 <td>POST</td>
 <td><code>/api/content</code></td>
-<td>콘텐츠 생성(블로그·홍보·대본·썸네일) + 자동 점검 (13주차)</td>
+<td>콘텐츠 생성(블로그·홍보·대본·썸네일) + 자동 점검 (13주차), <code>kind="detail"</code> 서비스 상세 소개 + 문장별 근거 대조 (14주차)</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/reviews/analyze</code></td>
+<td>후기 요약·장단점·감성·반복 이슈 → 개선 할 일 후보 (14주차)</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/recommend</code></td>
+<td>조건 기반 할 일 추천: 코드 사전 필터 → LLM 추천 → 결과 점검 (14주차)</td>
 </tr>
 </tbody>
 </table>
@@ -301,6 +314,21 @@ img { max-width: 100%; border: 1px solid #e5e7eb; border-radius: 6px; margin: 6p
 <td>콘텐츠 생성</td>
 <td>블로그·홍보 3종·영상 대본·썸네일 V1~V4 + 자동 점검</td>
 <td>13주차 1~3교시</td>
+</tr>
+<tr>
+<td>서비스 상세 소개</td>
+<td>사실 자료만으로 소개 글 → 문장별 근거 대조 → 근거 없는 문장 수정 → 재대조</td>
+<td>14주차 1교시(37강) 상품 설명 자동 생성</td>
+</tr>
+<tr>
+<td>후기 분석</td>
+<td>요약·장단점·감성·반복 이슈(2개 이상 후기) → 개선 할 일 후보, 규칙 기반 감성과 비교</td>
+<td>14주차 2교시(38강) 리뷰 요약·감성 분석</td>
+</tr>
+<tr>
+<td>조건 기반 추천</td>
+<td>시간·용도·마감·제외 조건 → 코드 필터 → LLM 추천·제외 이유 → 5가지 점검</td>
+<td>14주차 3교시(39강) AI 쇼핑 어시스턴트</td>
 </tr>
 </tbody>
 </table>
@@ -1336,8 +1364,12 @@ img { max-width: 100%; border: 1px solid #e5e7eb; border-radius: 6px; margin: 6p
 <p>| test_doc_metadata_access_and_version | 메타데이터 저장, 권한별 검색 필터, 구버전 표시 (12주차) | 통과 |
 | test_check_meeting_flags_missing_and_invented | 담당자·마감 누락 → 확인 필요, 원문에 없는 마감 경고 | 통과 |
 | test_plan_is_repaired_by_code / test_agent_end_to_end_with_fake_llm | 잘못된 도구 순서를 코드가 고침, 가짜 LLM으로 에이전트 전체 흐름·메일 개인정보 가림 | 통과 |
-| test_content_checks_* / test_content_week_without_done_todos_is_400 / test_content_number_check_ignores_structure_fields | 과장 표현·근거 없는 숫자 검출, 장면 번호·시간은 숫자 검사에서 제외, 완료한 일이 없으면 400 (13주차) | 통과 |</p>
-<p><code>python -m pytest -q tests</code> → <strong>18 passed</strong> (기존 11 + 12~13주차 7)</p>
+| test_content_checks_* / test_content_week_without_done_todos_is_400 / test_content_number_check_ignores_structure_fields | 과장 표현·근거 없는 숫자 검출, 장면 번호·시간은 숫자 검사에서 제외, 완료한 일이 없으면 400 (13주차) | 통과 |
+| test_recommend_normal_case_filters_by_code_first / <em>missing_info_asks</em>… / _conflict_returns_no_match | 코드가 먼저 거름, 조건 부족 → 되묻기(LLM 호출 없음), 조건 충돌 → 추천 없음 (14주차) | 통과 |
+| test_recommend_checks_catch_bad_answers / _number_check_allows_derived_values / _code_excluded_shown_once | 후보 밖 추천·근거 없는 숫자 검출, 날짜·합계 같은 계산값 허용(#15), 제외 목록 중복 없음 | 통과 |
+| test_freshness_check_requires_reason_for_excluded_item / test_fit_check_fails_when_total_minutes_exceed | 질문한 할 일이 코드에서 빠졌으면 이유 설명 필수(#16), 추천 합계 &gt; 가용 시간이면 실패(#17) | 통과 |
+| test_simple_sentiment_rule_and_limits / test_review_analysis_checks_and_todo_candidates / test_detail_grounding_fix_flow | 규칙 감성 분류, 후기 번호 근거·반복 이슈 2개 이상·부정 후기 반영, 근거 없는 문장 수정 → 재대조 | 통과 |</p>
+<p><code>python -m pytest -q tests</code> → <strong>29 passed</strong> (기존 11 + 12~13주차 7 + 14주차 11)</p>
 <h2>7. 12~13주차 추가 기능 — 사내 문서 QA · 업무 자동화 · 콘텐츠 생성</h2>
 <p>12주차(기업 업무 자동화)와 13주차(콘텐츠 생성) 강의 내용을 이 앱에 맞게 더했습니다. 아래 수치는 모두 <code>experiments/run_week12_13.py</code>를 Claude(<code>claude-sonnet-5-5</code>)로 실제 실행한 결과 파일(<code>experiments/results/claude/week12_13.md</code>, 2026-11-24 KST)에서 옮겼습니다.</p>
 <h3>7-1. 강의 → 기능 대응</h3>
@@ -1446,7 +1478,7 @@ img { max-width: 100%; border: 1px solid #e5e7eb; border-radius: 6px; margin: 6p
 </tr>
 </tbody>
 </table>
-<p><strong>6/6 기대대로</strong>. 단, 첫 실행에서는 관리자에게도 "관리자 전용 자료라 안내할 수 없다"며 답을 거절해 5/6이었습니다. 권한은 이미 코드가 검색 단계에서 걸렀다는 규칙을 프롬프트에 넣어 고쳤습니다(8장 #11).</p>
+<p><strong>6/6 기대대로</strong>. 단, 첫 실행에서는 관리자에게도 "관리자 전용 자료라 안내할 수 없다"며 답을 거절해 5/6이었습니다. 권한은 이미 코드가 검색 단계에서 걸렀다는 규칙을 프롬프트에 넣어 고쳤습니다(9장 #11).</p>
 <p><img alt="권한별 문서 질문" src="screenshots/11_docs_role.png" /></p>
 <h3>7-3. 회의록 점검 + 업무 자동화 에이전트</h3>
 <p>목표 "회의록을 정리해서 담당자별 할 일과 참석자에게 보낼 후속 메일 초안을 만들어 줘"와 회의록 3개를 넣었습니다.</p>
@@ -1560,7 +1592,156 @@ img { max-width: 100%; border: 1px solid #e5e7eb; border-radius: 6px; margin: 6p
 </tr>
 </tbody>
 </table>
-<h2>8. 오류 수정 과정</h2>
+<h2>8. 14주차 추가 기능 — 서비스 상세 소개 · 후기 분석 · 조건 기반 추천</h2>
+<p>14주차(37~39강)는 쇼핑몰 사례로 상품 설명 생성, 리뷰 분석, AI 쇼핑 어시스턴트를 배웠습니다. 상품을 이 앱의 <strong>서비스 자체와 할 일</strong>로 바꿔 옮겼습니다. 아래 수치는 <code>experiments/run_week14.py</code>를 Claude(<code>claude-sonnet-5-5</code>)로 실제 실행한 결과(<code>experiments/results/claude/week14.md</code>, 2026-11-30 19:36 KST, 4번째 실행)에서 옮겼습니다. 앞선 실행 1~3의 결과 파일도 고친 과정의 증거로 남겨 두었습니다(<code>week14_run1~3.md</code>). 데이터는 모두 가상(후기 10개·할 일 7개, 기준일 2026-12-01 고정)입니다.</p>
+<h3>8-1. 강의 → 기능 대응</h3>
+<table>
+<thead>
+<tr>
+<th>강의</th>
+<th>수업에서 배운 것</th>
+<th>이 앱에 넣은 것</th>
+<th>코드</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>37강 상품 설명 자동 생성</td>
+<td>상품 정보 → 요약·장점·상세·주의사항, <strong>근거 없는 문장을 찾아 근거 있는 문장으로</strong> 고치기, 불리한 정보 유지</td>
+<td>사실 자료(<code>docs/service_facts.md</code>)만 써서 서비스 상세 소개 → LLM이 <strong>문장마다 근거 줄을 대조</strong> → 근거 없는 문장만 고쳐 다시 대조. 한계 4가지가 빠지면 코드가 실패 처리</td>
+<td><code>content.py</code> (<code>kind="detail"</code>)</td>
+</tr>
+<tr>
+<td>38강 리뷰 요약·감성 분석</td>
+<td>장점·단점·감성·반복 이슈 표, 한 리뷰 의견을 전체 의견처럼 쓰지 않기, 부정 리뷰를 개선 과제로</td>
+<td>후기 10개 → 요약·장단점·감성·반복 이슈(<strong>2개 이상 후기</strong>만) → <strong>개선 할 일 후보</strong>(확인 후 저장). 모든 항목에 후기 번호, 부정 후기 반영 여부를 코드가 점검. 수업의 단어 규칙 감성과 비교</td>
+<td><code>feedback.py</code>, <code>/api/reviews/analyze</code></td>
+</tr>
+<tr>
+<td>39강 AI 쇼핑 어시스턴트</td>
+<td>필수·선호·제외 조건, 정보 부족 시 되묻기, 조건 충돌 시 대안, 추천 이유·비교·최신성 점검</td>
+<td>시간·용도·마감·제외 조건으로 <strong>코드가 먼저 후보를 거르고</strong>, LLM은 남은 후보에서만 추천·제외 이유를 씀. 조건 부족 → 되묻기, 맞는 일 없음 → 추천 안 함(LLM 호출 없음). 결과를 5가지(조건 적합·근거·비교·최신성·과장)로 점검</td>
+<td><code>recommend.py</code>, <code>/api/recommend</code></td>
+</tr>
+</tbody>
+</table>
+<h3>8-2. 서비스 상세 소개 — 문장별 근거 대조</h3>
+<table>
+<thead>
+<tr>
+<th>실행</th>
+<th>근거 대조 문장</th>
+<th>근거 없음</th>
+<th>처리</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>실행 2 (19:13)</td>
+<td>9</td>
+<td><strong>1</strong></td>
+<td>"다만 소규모 테스트 결과이므로 모든 상황에서 같은 결과를 보장하지는 않습니다." → 자료에 없는 평가 → "이 결과는 테스트 문장 7개, 회의록 2개, 문서 할 일 7개 기준입니다." 식으로 고쳐 <strong>재대조 통과</strong></td>
+</tr>
+<tr>
+<td>실행 4 (최종)</td>
+<td>10</td>
+<td>0</td>
+<td>수정 없음 · 21.83초 · 과장·숫자·형식·한계 4가지 유지 모두 ✔, 톤은 사람 확인</td>
+</tr>
+<tr>
+<td>화면 실행 (시연 녹화)</td>
+<td>-</td>
+<td><strong>1</strong></td>
+<td>"문서에 질문하면 근거 번호와 함께 답하고…" → 근거 번호는 '할 일 추출'에만 있음 → 고쳐 재대조 통과 (44.92초)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>37강의 "근거 없는 표현을 찾아 근거 있는 표현으로 고치는 과정 자체가 결과"라는 말대로, 고친 전·후를 결과 파일과 화면에 그대로 남깁니다.</li>
+<li>주의: 대조 판단도 LLM이 하므로 실행마다 다를 수 있습니다. 실행 2에서는 "소규모…보장하지 않습니다"를 근거 없음으로 잡았지만, 실행 3에서는 비슷한 문장 "작은 규모의 테스트 결과"를 통과시켰습니다. 그래서 숫자·한계 유지처럼 코드로 확인할 수 있는 부분은 코드가 따로 점검합니다.</li>
+</ul>
+<p><img alt="서비스 상세 소개 근거 대조" src="screenshots/16_detail.png" /></p>
+<h3>8-3. 사용자 후기 분석 → 개선 할 일</h3>
+<table>
+<thead>
+<tr>
+<th>방법</th>
+<th>사람 기준값과 감성 일치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>규칙 — 수업 단어 목록</td>
+<td>7/10</td>
+</tr>
+<tr>
+<td>규칙 — 보완 단어 목록</td>
+<td>9/10 ※ 같은 후기 10개를 보고 만든 목록이라 과대평가 가능(새 후기로 재검증 필요)</td>
+</tr>
+<tr>
+<td>LLM (Claude)</td>
+<td><strong>9/10</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>반복 이슈(2개 이상 후기): <strong>응답 지연</strong>(후기 4, 8) · <strong>첫 사용 시 시작 방법 불명확</strong>(후기 2, 5). 1건뿐인 음성 변환·모바일 표 잘림은 "1건의 후기"로 표시해 공통 의견처럼 쓰지 않았습니다.</li>
+<li>개선 할 일 후보 4개: [high] 진행 상태·예상 대기 시간 표시 / [high] 첫 사용 가이드·입력 예시 / [medium] 음성 변환 실패 안내 / [medium] 모바일 표 잘림 수정 — 사용자가 체크해야 저장됩니다.</li>
+<li>점검 5가지(근거성·대표성·감성·주의 문구·부정 후기 반영) 모두 통과, 20.44초.</li>
+</ul>
+<p><img alt="후기 분석" src="screenshots/15_reviews.png" /></p>
+<h3>8-4. 조건 기반 할 일 추천 — 5가지 테스트</h3>
+<table>
+<thead>
+<tr>
+<th>테스트</th>
+<th>조건</th>
+<th>결과</th>
+<th>점검</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>정상</td>
+<td>60분·학업·마감 3일 이내·'회의' 제외</td>
+<td><strong>발표 자료 검토하기</strong> (40분). 통계 과제(90분&gt;60분)·회의 준비·업무/건강 분류 등 6개는 코드가 제외 · 3.26초</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>정보 부족</td>
+<td>"할 일 추천해줘"</td>
+<td>시간·용도를 되물음 (LLM 호출 없음)</td>
+<td>-</td>
+</tr>
+<tr>
+<td>조건 충돌</td>
+<td>5분·학업</td>
+<td>추천 없음 + "가용 시간을 늘리거나 조건을 줄여 보세요" (LLM 호출 없음)</td>
+<td>-</td>
+</tr>
+<tr>
+<td>최신성</td>
+<td>60분·전체 + "통계 과제 마감 연장됐어?"</td>
+<td>주간보고(20분) + 팀 회의 준비(30분) = 50분. "연장 여부는 할 일 정보로 확인할 수 없음 → 교수 공지·LMS 확인" + <strong>통계 과제는 90분이라 60분 조건에서 빠졌다</strong>는 설명</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>선호 조건</td>
+<td>30분·'높은 우선순위' 선호</td>
+<td>주간보고 메일 보내기 1개 (20분/30분). 팀 회의 준비는 "합치면 50분이라 30분을 넘음"으로 제외</td>
+<td>5/5</td>
+</tr>
+</tbody>
+</table>
+<p><strong>5/5 통과.</strong> 실행 1~3에서 찾은 문제 3가지(아래 9장 #15~#17)를 고친 뒤의 결과입니다.</p>
+<p><img alt="조건 기반 추천" src="screenshots/14_recommend.png" /></p>
+<h3>8-5. 14주차에서 지킨 원칙</h3>
+<ul>
+<li>조건 판단(시간·용도·마감·제외)과 합계 계산은 <strong>코드</strong>, 추천 이유·문장은 <strong>LLM</strong>, 저장은 <strong>사람</strong> — 앞선 주차와 같은 역할 분담입니다.</li>
+<li>근거가 없는 질문(마감 연장 여부)은 "확인할 수 없음 + 확인할 곳"으로 답하게 하고, 이를 점검 항목으로 확인합니다.</li>
+<li>부정 후기를 숨기지 않고 개선 할 일로 바꿉니다(38강 "부정 리뷰를 숨기기보다 개선 방향으로").</li>
+</ul>
+<h2>9. 오류 수정 과정</h2>
 <table>
 <thead>
 <tr>
@@ -1685,9 +1866,33 @@ img { max-width: 100%; border: 1px solid #e5e7eb; border-radius: 6px; margin: 6p
 <td>Python <code>zstandard</code>로 풀어 실행, 모델 파일은 그대로 재사용</td>
 <td>문서 QA 실험 완료</td>
 </tr>
+<tr>
+<td>15</td>
+<td>추천 점검 (14주차, 실행 1)</td>
+<td>정상 추천이 '데이터에 없는 숫자: 01, 20'으로 ⚠ (4/5)</td>
+<td>날짜 일부·남은 일수·합계처럼 데이터에서 <strong>계산한 값</strong>까지 근거 없는 숫자로 셈</td>
+<td>날짜 구성 요소·남은 일수·시간 합계·차이를 허용 목록에 추가, 회귀 테스트</td>
+<td>실행 2부터 5/5</td>
+</tr>
+<tr>
+<td>16</td>
+<td>추천 최신성 (14주차, 실행 2)</td>
+<td>"통계 과제 마감 연장됐어?"에 "후보 목록에 없다"고만 답함</td>
+<td>코드가 먼저 뺀 할 일을 LLM이 몰랐음</td>
+<td>프롬프트에 <strong>[코드가 이미 제외한 할 일]</strong>과 이유를 넣고, 질문한 할 일이 거기 있으면 이유를 설명하라는 규칙 + 점검이 '제외' 설명을 확인</td>
+<td>"90분이라 60분 조건에서 빠짐" 설명</td>
+</tr>
+<tr>
+<td>17</td>
+<td>추천 조건 적합성 (14주차, 실행 3)</td>
+<td>가용 30분인데 20분+30분=<strong>50분</strong> 추천이 점검을 통과</td>
+<td>점검이 후보 하나하나의 시간만 보고 <strong>합계</strong>는 안 봄</td>
+<td>점검에 합계 &gt; 가용 시간 → 실패 추가, 프롬프트에 "두 개를 추천하면 합계가 가용 시간 이내" 규칙</td>
+<td>실행 3 결과 재채점 시 실패로 잡힘, 실행 4에서 1개(20/30분) 추천</td>
+</tr>
 </tbody>
 </table>
-<h2>9. 실행 화면</h2>
+<h2>10. 실행 화면</h2>
 <p>모든 화면은 Claude(<code>claude-sonnet-5-5</code>)로 실제 실행해 캡처했습니다 (<code>experiments/capture_screens.py</code>).</p>
 <p><strong>① 자연어 입력 — V1 (자유 텍스트, 자동 등록 불가)</strong></p>
 <p><img alt="V1" src="screenshots/02_parse_v1.png" /></p>
@@ -1706,13 +1911,14 @@ img { max-width: 100%; border: 1px solid #e5e7eb; border-radius: 6px; margin: 6p
 <p><img alt="브리핑" src="screenshots/09_briefing.png" /></p>
 <p><strong>⑧ FastAPI 자동 API 문서 (/docs)</strong></p>
 <p><img alt="API 문서" src="screenshots/10_fastapi_docs.png" /></p>
-<p><strong>⑨ 12~13주차 화면: 권한별 문서 질문 · 업무 자동화 에이전트 · 콘텐츠 생성</strong> — 7장(7-2~7-4)에 있습니다. 시연 영상 녹화(<code>docs/video/record_scenes.py</code>) 중 Claude로 실제 실행한 화면에서 뽑았습니다.</p>
-<h2>10. 회고와 향후 개선</h2>
+<p><strong>⑨ 12~14주차 화면: 권한별 문서 질문 · 업무 자동화 에이전트 · 콘텐츠 생성(7장) · 추천 · 후기 분석 · 상세 소개(8장)</strong> — 각 장에 있습니다. 시연 영상 녹화(<code>docs/video/record_scenes.py</code>) 중 Claude로 실제 실행한 화면에서 뽑았습니다.</p>
+<h2>11. 회고와 향후 개선</h2>
 <p><strong>잘한 점</strong>
 - 프롬프트를 감으로 고치지 않고, 테스트 케이스와 자동 채점으로 <strong>수치를 보며</strong> 고쳤습니다. 개선이 오히려 나빠진 V4-c도 그대로 기록했습니다.
 - "LLM이 못하는 일은 코드가 한다"는 역할 분담으로, 3B 소형 모델에서도 Claude와 같은 마감일 정확도를 얻었습니다. 모델을 바꿔도 품질이 유지되므로 비용·속도·개인정보(로컬 실행) 측면의 선택지가 생겼습니다.
 - AI 결과를 바로 저장하지 않고 사용자가 확인하는 흐름으로 잘못된 추출의 피해를 줄였습니다.
-- 12~13주차 기능도 같은 원칙(권한 검사·출처·안전 점검·숫자 점검은 코드, 문장은 LLM, 발송·톤 판단은 사람)으로 붙여서, 기능이 늘어도 구조가 흔들리지 않았습니다.</p>
+- 12~13주차 기능도 같은 원칙(권한 검사·출처·안전 점검·숫자 점검은 코드, 문장은 LLM, 발송·톤 판단은 사람)으로 붙여서, 기능이 늘어도 구조가 흔들리지 않았습니다.
+- 14주차 추천은 실험을 4번 돌리며 점검 코드 자체의 구멍(#15 오탐, #17 합계 누락)을 찾았습니다. "점검이 통과했다"는 것도 다시 의심해 봐야 한다는 점을 배웠습니다.</p>
 <p><strong>아쉬운 점과 한계</strong>
 - 테스트 문장이 12개(홀드아웃 포함)로 적습니다. 더 다양한 말투·오타·영어 혼용 문장이 필요합니다.
 - "~하고 싶음"처럼 할 일인지 애매한 문장은 모델마다 판단이 달랐습니다 (H2).
@@ -1720,19 +1926,21 @@ img { max-width: 100%; border: 1px solid #e5e7eb; border-radius: 6px; margin: 6p
 - 음성 → 텍스트(STT)는 코드는 수업 실습과 같은 방식으로 넣었지만, OpenAI 키가 없어 이번에는 실제로 실행해 보지 못했습니다.
 - 임베딩은 Claude에 임베딩 API가 없어 로컬 <code>bge-m3</code>를 썼습니다.
 - 12~13주차 실험은 회의록 3개·질문 6개·콘텐츠 4종으로 작습니다. 콘텐츠의 톤·대상 적합성은 자동 점검하지 못하고 사람 확인으로 남겼습니다.
-- 권한은 '전체·팀·관리자' 3단계의 단순 모델이고, 실제 로그인과 연결하지 않았습니다(화면에서 권한을 고르는 시연용).</p>
+- 권한은 '전체·팀·관리자' 3단계의 단순 모델이고, 실제 로그인과 연결하지 않았습니다(화면에서 권한을 고르는 시연용).
+- 14주차 후기는 10개, 추천 테스트는 5개로 작습니다. 보완 단어 목록은 같은 후기로 만들어 점수가 과대평가일 수 있고, 근거 대조를 LLM이 하므로 실행마다 판단이 조금씩 다릅니다(8-2).</p>
 <p><strong>향후 개선</strong>
 1. 반복 일정("매주 월요일"), 시간 단위 마감("오후 3시") 지원
 2. Google 캘린더 연동, 마감 전 알림
 3. 사용자가 고친 결과를 모아 프롬프트 예시로 다시 쓰는 개선 루프
 4. 테스트 케이스 50개 이상으로 확대, 응답 시간·비용 기록</p>
-<h2>11. 실행 방법 · GitHub · 영상 링크</h2>
+<h2>12. 실행 방법 · GitHub · 영상 링크</h2>
 <pre><code class="language-bash">pip install -r requirements.txt
 cp .env.example .env            # LLM_PROVIDER / 모델 / 키 설정
 uvicorn app.main:app --app-dir src --port 8000    # http://localhost:8000
 python -m pytest -q tests
 EXP_TAG=claude python experiments/run_experiments.py parse     # 프롬프트 비교 실험
 EXP_TAG=claude python experiments/run_week12_13.py             # 12~13주차: 업무 자동화·문서 QA·콘텐츠 실측
+EXP_TAG=claude python experiments/run_week14.py                # 14주차: 상세 소개·후기 분석·추천 실측
 </code></pre>
 <table>
 <thead>
@@ -1753,4 +1961,76 @@ EXP_TAG=claude python experiments/run_week12_13.py             # 12~13주차: �
 </tbody>
 </table>
 <p><strong>폴더 안내</strong>: <code>src/app</code> 소스 · <code>experiments/</code> 실험 스크립트와 결과(<code>results/claude</code>, <code>results/local</code>) · <code>samples/</code> 실험용 가상 문서 · <code>tests/</code> pytest · <code>docs/</code> 포트폴리오·시연 대본·화면</p>
-<p><strong>실험 환경</strong>: Claude <code>claude-sonnet-5-5</code> (Anthropic API), 로컬 <code>qwen2.5:3b</code> Q4_K_M · <code>bge-m3</code> Q8_0 (Ollama 0.40, CPU), Python 3.13, FastAPI, ChromaDB 1.5, 2026-11-23 실행 (12~13주차 기능은 2026-11-24 실행). 실험에 쓴 문서·회의록은 모두 가상으로 만든 예시입니다.</p></body></html>
+<p><strong>실험 환경</strong>: Claude <code>claude-sonnet-5-5</code> (Anthropic API), 로컬 <code>qwen2.5:3b</code> Q4_K_M · <code>bge-m3</code> Q8_0 (Ollama 0.40, CPU), Python 3.13, FastAPI, ChromaDB 1.5, 2026-11-23 실행 (12~13주차 기능은 2026-11-24, 14주차 기능은 2026-11-30 실행). 실험에 쓴 문서·회의록은 모두 가상으로 만든 예시입니다.</p>
+<h2>13. 제출 요건 점검표</h2>
+<table>
+<thead>
+<tr>
+<th>요건</th>
+<th>근거</th>
+<th>상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>생성형 AI를 쓴 서비스 구현 (To-Do 기본 + AI 기능)</td>
+<td>4장 기능표, <code>src/app</code></td>
+<td>✔</td>
+</tr>
+<tr>
+<td>프롬프트 설계와 개선 과정(버전 비교)</td>
+<td>5장 V1→V4, 7-5 프롬프트 보관</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>테스트·검증표</td>
+<td>6장, 7·8장 실측표, pytest 29개</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>오류 수정 과정</td>
+<td>9장 #1~#17</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>실행 화면</td>
+<td>10장 + 7·8장 화면</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>14주차 강의 반영 (상품 설명·리뷰 분석·쇼핑 어시스턴트)</td>
+<td>8장</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>근거 없는 표현 → 근거 있는 표현 수정 기록 (37강)</td>
+<td>8-2, 결과 파일 <code>week14_run2.md</code></td>
+<td>✔</td>
+</tr>
+<tr>
+<td>부정 후기 반영·반복 이슈 2개 이상 (38강)</td>
+<td>8-3 점검표</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>정보 부족 되묻기·조건 충돌 대안·최신성 (39강)</td>
+<td>8-4</td>
+<td>✔</td>
+</tr>
+<tr>
+<td>API 키를 화면·코드·문서에 노출하지 않음</td>
+<td><code>.env</code>(저장소 제외), <code>.env.example</code></td>
+<td>✔</td>
+</tr>
+<tr>
+<td>시연 영상</td>
+<td><code>docs/video</code> 15장면(약 9분 42초) — 본인 목소리 녹음 후 완성</td>
+<td>녹음 대기</td>
+</tr>
+<tr>
+<td>표지 학과·학번·이름, GitHub·영상 주소</td>
+<td>표지 · 12장</td>
+<td>입력 대기</td>
+</tr>
+</tbody>
+</table></body></html>

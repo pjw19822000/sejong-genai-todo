@@ -9,7 +9,7 @@ th{background:#4f46e5;color:#fff}td:first-child{text-align:left;font-weight:600}
 .cols{display:flex;gap:28px}.cols>div{flex:1}</style></head><body><h2>검증과 오류 수정</h2><div class="cols"><div class="box"><ul style="font-size:21px">
 <li>테스트 문장 7개 + <b>홀드아웃</b> 5개</li><li>회의록 2건: 담당자·마감 <b>8/8</b></li>
 <li>문서 질문 6개: RAG <b>6/6</b>, LLM 단독 0/6</li><li><b>업무 자동화</b> 회의록 3건: 담당자·마감 <b>11/11</b></li>
-<li><b>권한·버전</b> 질문 6개: <b>6/6</b> (수정 후)</li><li>콘텐츠 4종 자동 점검 통과 · pytest <b>18개</b> 통과</li></ul></div>
+<li><b>권한·버전</b> 질문 6개: <b>6/6</b> (수정 후)</li><li>콘텐츠 4종 자동 점검 통과</li><li><b>14주차</b> 추천 <b>5/5</b> · 후기 감성 LLM <b>9/10</b> · 소개 글 근거 <b>10/10</b></li><li>pytest <b>29개</b> 통과</li></ul></div>
 <div class="box"><ul style="font-size:19px"><li>요일 계산 오류 → 날짜표 → 코드 계산</li><li>주입 예시가 진짜 할 일까지 지움 → 코드 필터</li>
 <li>Claude 응답 잘림 → max_tokens 조정</li><li><b>관리자에게도 답 거절</b> → "권한은 코드가 이미 거름" 규칙</li>
-<li><b>대본 장면 시간(10·11초)을 근거 없는 숫자로 오탐</b> → 글자 값만 검사</li><li><b>대사가 장면 길이보다 김</b> → "초당 4자" 규칙</li></ul></div></div></body></html>
+<li><b>대본 장면 시간(10·11초)을 근거 없는 숫자로 오탐</b> → 글자 값만 검사</li><li><b>대사가 장면 길이보다 김</b> → "초당 4자" 규칙</li><li><b>제외 이유를 설명 못 함</b> → 코드가 뺀 목록을 프롬프트에 전달</li><li><b>가용 30분에 50분 추천 통과</b> → 합계 시간 검사</li></ul></div></div></body></html>

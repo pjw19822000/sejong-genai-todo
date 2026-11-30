@@ -70,7 +70,8 @@ class Rec:
     def say(self, k):
         """앞 문장 목소리 길이만큼 화면이 흐른 뒤 문장 k 시작 표시."""
         if k > 0 and self.marks and k - 1 < len(self.durs):
-            until = self.marks[-1][1] + self.durs[k - 1]
+            pk, pt = self.marks[-1]
+            until = pt + sum(self.durs[pk:k])  # 앞 표시부터 이번 문장 전까지의 문장들 목소리 길이
             while self.now() < until:
                 time.sleep(0.05)
         self.marks.append((k, self.now()))
@@ -78,7 +79,7 @@ class Rec:
     def finish(self):
         if self.marks and self.durs:
             k, t = self.marks[-1]
-            while self.now() < t + self.durs[min(k, len(self.durs) - 1)] + 0.2:
+            while self.now() < t + sum(self.durs[k:]) + 0.2:
                 time.sleep(0.05)
         self.p.wait_for_timeout(600)
 
@@ -378,7 +379,9 @@ def main(selected):
                                       record_video_size={"width": W, "height": H}, locale="ko-KR", timezone_id="Asia/Seoul")
             ctx.add_init_script(CURSOR_JS)
             page = ctx.new_page()
-            t_video = time.time()  # 녹화는 페이지를 만들 때 시작됨
+            # 영상은 첫 화면이 그려질 때부터 기록됨 → 빈 화면을 먼저 그려 영상 0초 = 시계 0초로 맞춤
+            page.set_content("<html><body style='margin:0;background:#fff'></body></html>")
+            t_video = time.time()
             page.goto(URL)
             page.wait_for_timeout(1200)
             rec = Rec(page, name[:3], t_video)
@@ -387,7 +390,8 @@ def main(selected):
             video = page.video.path()
             ctx.close()
             cuts = save_mp4(video, OUT / f"{name}.mp4", rec.waits)
-            (OUT / f"{name}.json").write_text(json.dumps({"marks": rec.marks}), encoding="utf-8")
+            marks = [(k, round(t, 3)) for k, t in rec.marks]
+            (OUT / f"{name}.json").write_text(json.dumps({"marks": marks}), encoding="utf-8")
             shutil.rmtree(tmp, ignore_errors=True)
             print("recorded", name, "· 대기 구간 단축", [(round(a, 1), round(b, 1)) for a, b in cuts], flush=True)
         browser.close()

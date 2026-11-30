@@ -17,7 +17,7 @@ SLIDES = {
 "s01_title": """<div style="margin:auto 0"><div><span class="tag">생성형AI서비스개발</span><span class="tag" style="background:#7c3aed">기말 개별 프로젝트</span></div>
 <h1 style="font-size:64px;margin-top:28px">✅ AI To-Do 비서</h1>
 <div class="sub" style="font-size:28px">말로 적으면 정리해 주고, 회의록과 문서에서 할 일을 찾아 주는 To-Do 앱</div>
-<div class="sub" style="margin-top:60px">[학과] · [학번] · [이름]</div></div>""",
+<div class="sub" style="margin-top:60px">AI실무활용학과 · 24932001 · 박정원</div></div>""",
 "s02_plan": """<h2>왜 만들었나 — 서비스 기획</h2><div class="cols"><div class="box"><ul>
 <li>할 일은 <b>메신저·회의·공지 PDF</b>에 흩어져 있음</li><li>To-Do 앱에 옮겨 적는 일 자체가 귀찮음</li>
 <li>마감일·우선순위를 매번 직접 판단해야 함</li></ul></div><div class="box"><ul>

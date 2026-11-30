@@ -1,7 +1,7 @@
 """내레이션 mp3에 화면을 맞춰 최종 시연 영상을 만든다 (ffmpeg 필요).
 
 사용법
-  1) 장면별 녹음:  docs/video/audio/s01.mp3 ... sNN.mp3 를 넣고 (NN = scenes.json 장면 수, 지금 14)
+  1) 장면별 녹음:  docs/video/audio/s01.mp3 ... sNN.mp3 를 넣고 (NN = scenes.json 장면 수, 지금 15)
         python docs/video/build_video.py
   2) 한 파일 녹음: python docs/video/build_video.py --single 녹음.mp3
         (장면 사이 2초 이상 쉰 구간을 찾아 장면 수만큼 자릅니다. 결과는 audio/ 에 저장되니 확인 후 다시 실행 가능)
@@ -12,7 +12,7 @@
   미리보기 목표 길이는 narration.md 의 '(약 N초)' 를 우선 씁니다 (없으면 scenes.json 의 target_sec).
 화면 맞추기 규칙
   - 슬라이드: 녹음 길이만큼 그대로 보여 줌
-  - 화면 녹화가 녹음보다 짧으면 마지막 화면에서 멈춰 기다림, 길면 최대 1.6배까지 빠르게 재생 후 남는 부분은 자름
+  - 화면 녹화가 녹음보다 짧으면 최대 0.8배까지 천천히 재생하고 남으면 마지막 화면에서 멈춰 기다림, 길면 최대 1.6배까지 빠르게 재생 후 남는 부분은 자름
 """
 import argparse
 import json
@@ -81,6 +81,8 @@ def make_part(scene, length, out):
     speed = 1.0
     if clip > length:
         speed = min(1.6, clip / length)
+    elif clip < length:
+        speed = max(0.8, clip / length)  # 녹음이 길면 최대 0.8배까지 천천히 재생해 멈춤 시간을 줄임
     eff = clip / speed
     hold = max(0.0, length - eff)
     vf = f"setpts=PTS/{speed:.4f},{vf_base},tpad=stop_mode=clone:stop_duration={hold:.2f}"

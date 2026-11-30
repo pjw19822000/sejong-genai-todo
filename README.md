@@ -99,4 +99,4 @@ python docs/video/build_video.py --single 녹음.mp3   # 한 파일로 녹음했
 
 ## 링크
 - GitHub: https://github.com/pjw19822000/sejong-genai-todo
-- 시연 영상: YouTube 링크 (업로드 후 입력)
+- 시연 영상: [YouTube (일부 공개)](https://youtu.be/YJh3_tynvUU)

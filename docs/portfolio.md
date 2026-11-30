@@ -16,7 +16,7 @@ title: AI To-Do 비서 — 생성형AI서비스개발 기말 프로젝트 포트
 | 이름 | 박정원 |
 | 제출일 | 2026년 [월] [일] |
 | GitHub | https://github.com/pjw19822000/sejong-genai-todo<br><img src="images/qr_github.png" style="width:30mm;border:none;margin:4px 0 0"> |
-| 시연 영상 | YouTube 링크 (업로드 후 입력) |
+| 시연 영상 | https://youtu.be/YJh3_tynvUU<br><img src="images/qr_video.png" style="width:30mm;border:none;margin:4px 0 0"> |
 
 ![메인 화면](screenshots/03_parse_v4.png)
 
@@ -645,7 +645,7 @@ EXP_TAG=claude python experiments/run_week14.py                # 14주차: 상�
 | 항목 | 링크 |
 |---|---|
 | GitHub 저장소 | https://github.com/pjw19822000/sejong-genai-todo |
-| 시연 영상 | YouTube 링크 (업로드 후 입력) |
+| 시연 영상 | https://youtu.be/YJh3_tynvUU |
 
 **폴더 안내**: `src/app` 소스 · `experiments/` 실험 스크립트와 결과(`results/claude`, `results/local`) · `samples/` 실험용 가상 문서 · `tests/` pytest · `docs/` 포트폴리오·시연 대본·화면
 
@@ -667,4 +667,4 @@ EXP_TAG=claude python experiments/run_week14.py                # 14주차: 상�
 | API 키를 화면·코드·문서에 노출하지 않음 | `.env`(저장소 제외), `.env.example` | ✔ |
 | 시연 영상 (5분 이상 10분 이내) | `docs/video/out/final.mp4` 15장면 8분 50초, 본인 목소리 녹음 · 문장 단위 싱크(화면 1배속, 짧은 입력은 사람 속도 타이핑) · 자막 없음 · 1280×720 | ✔ |
 | 표지 학과·학번·이름 | 표지 (AI실무활용학과 · 24932001 · 박정원) | ✔ |
-| GitHub·영상 주소 | 표지 · 12장 | GitHub ✔ · 영상 주소는 업로드 후 입력 |
+| GitHub·영상 주소 | 표지 · 12장 | ✔ |

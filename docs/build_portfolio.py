@@ -577,11 +577,22 @@ EXP_TAG=claude python experiments/run_week14.py                # 14주차: 상�
 | 부정 후기 반영·반복 이슈 2개 이상 (38강) | 8-3 점검표 | ✔ |
 | 정보 부족 되묻기·조건 충돌 대안·최신성 (39강) | 8-4 | ✔ |
 | API 키를 화면·코드·문서에 노출하지 않음 | `.env`(저장소 제외), `.env.example` | ✔ |
-| 시연 영상 (5분 이상 10분 이내) | `docs/video/out/final.mp4` 15장면 7분 51초, 본인 목소리 녹음 · 1280×720 | ✔ |
+| 시연 영상 (5분 이상 10분 이내) | `docs/video/out/final.mp4` 15장면 8분 48초, 본인 목소리 녹음 · 문장 단위 싱크(화면 1배속, 짧은 입력은 사람 속도 타이핑) · 자막 없음 · 1280×720 | ✔ |
 | 표지 학과·학번·이름 | 표지 (AI실무활용학과 · 24932001 · 박정원) | ✔ |
 | GitHub·영상 주소 | 표지 · 12장 | 주소 확정 후 입력 |
 """
 
+# ── GitHub·영상 주소 (docs/links.json, docs/set_links.py 로 저장) ──
+LINKS = json.loads((DOCS / "links.json").read_text(encoding="utf-8")) if (DOCS / "links.json").exists() else {}
+GH, VID = LINKS.get("github"), LINKS.get("video")
+QR = lambda n: (f'<br><img src="images/qr_{n}.png" style="width:30mm;border:none;margin:4px 0 0">'
+                if (DOCS / "images" / f"qr_{n}.png").exists() else "")
+MD = MD.replace("| GitHub | [GitHub 저장소 주소] |", f"| GitHub | {GH}{QR('github')} |" if GH else "| GitHub | [GitHub 저장소 주소] |")
+MD = MD.replace("| 시연 영상 | [영상 주소] |\n\n![메인", (f"| 시연 영상 | {VID}{QR('video')} |" if VID else "| 시연 영상 | YouTube 링크 (업로드 후 입력) |") + "\n\n![메인")
+MD = MD.replace("[GitHub 저장소 주소]", GH or "[GitHub 저장소 주소]")
+MD = MD.replace("[영상 주소]", VID or "YouTube 링크 (업로드 후 입력)")
+MD = MD.replace("| GitHub·영상 주소 | 표지 · 12장 | 주소 확정 후 입력 |",
+                f"| GitHub·영상 주소 | 표지 · 12장 | {'✔' if GH and VID else ('GitHub ✔ · 영상 주소는 업로드 후 입력' if GH else '주소 확정 후 입력')} |")
 (DOCS / "portfolio.md").write_text(MD, encoding="utf-8")
 print("portfolio.md written")
 

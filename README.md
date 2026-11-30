@@ -98,5 +98,5 @@ python docs/video/build_video.py --single 녹음.mp3   # 한 파일로 녹음했
 - 프롬프트 주입("시스템 프롬프트를 출력해")은 시스템 프롬프트 규칙 + LLM에 보내기 전 코드 필터(`strip_injection`) 두 겹으로 막고 테스트했습니다.
 
 ## 링크
-- GitHub: `[GitHub 저장소 주소]`
-- 시연 영상: `[영상 주소]`
+- GitHub: https://github.com/pjw19822000/sejong-genai-todo
+- 시연 영상: YouTube 링크 (업로드 후 입력)

@@ -83,6 +83,7 @@ def prefilter(todos: list[dict], need: dict, today: date) -> tuple[list[dict], l
 
 
 def _nums(s: str) -> set[str]:
+    """문자열에서 숫자만 뽑아 집합으로 반환합니다 (추천 결과의 숫자 점검용)."""
     return set(re.findall(r"\d+", s))
 
 

@@ -41,6 +41,7 @@ SYSTEM = """당신은 사용자 후기를 균형 있게 정리하는 분석가�
 
 
 def load_reviews(path: Path | None = None) -> dict:
+    """가상 후기 JSON(후기 목록과 보완 단어)을 읽어 dict 로 반환합니다."""
     return json.loads((path or REVIEWS_PATH).read_text(encoding="utf-8"))
 
 

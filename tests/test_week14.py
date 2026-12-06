@@ -30,9 +30,11 @@ TODOS = [
 
 
 def _fake(result):
+    """추천·분석 테스트용 가짜 LLM 입니다. 실제 API 를 호출하지 않습니다."""
     calls = []
 
     def f(user, system=None, **kw):
+        """이 테스트에서 쓰는 짧은 가짜 LLM 응답 함수입니다."""
         calls.append((user, system))
         return result(user, system) if callable(result) else result, "{}", 0.01
     f.calls = calls
@@ -41,6 +43,7 @@ def _fake(result):
 
 # ── 3교시: 조건 기반 추천 ──
 def test_recommend_normal_case_filters_by_code_first(monkeypatch):
+    """추천이 코드 필터를 먼저 적용한 뒤 LLM 에 넘기는지 확인합니다."""
     fake = _fake({"recommendations": [{"id": 2, "title": "발표 자료 검토하기", "reason": "40분으로 60분 안에 끝나고 마감이 12월 3일", "matched": ["시간", "학업"]}],
                   "excluded": [{"id": 3, "title": "팀 회의 준비하기", "reason": "제외어"}],
                   "check_before": ["최신 공지 확인"], "answer_to_question": ""})
@@ -60,7 +63,9 @@ def test_recommend_normal_case_filters_by_code_first(monkeypatch):
 
 
 def test_recommend_missing_info_asks_instead_of_calling_llm(monkeypatch):
+    """조건이 부족하면 LLM 을 호출하지 않고 되묻는지 확인합니다."""
     def boom(*a, **k):
+        """호출되면 안 되는 가짜 LLM 입니다. 호출되면 테스트가 실패합니다."""
         raise AssertionError("정보가 부족하면 LLM 을 부르면 안 됨")
     monkeypatch.setattr(llm, "call_llm_json", boom)
     r = recommend.recommend({"minutes": None, "purpose": "학업"}, TODAY, TODOS)
@@ -70,6 +75,7 @@ def test_recommend_missing_info_asks_instead_of_calling_llm(monkeypatch):
 
 
 def test_recommend_conflict_returns_no_match(monkeypatch):
+    """조건이 서로 충돌하면 억지 추천 없이 해당 없음으로 답하는지 확인합니다."""
     monkeypatch.setattr(llm, "call_llm_json", lambda *a, **k: (_ for _ in ()).throw(AssertionError("호출 금지")))
     r = recommend.recommend({"minutes": 10, "purpose": "학업", "exclude": []}, TODAY, TODOS)
     assert r["status"] == "no_match" and r["recommendations"] == [] and len(r["excluded"]) == 5
@@ -77,6 +83,7 @@ def test_recommend_conflict_returns_no_match(monkeypatch):
 
 def test_recommend_checks_catch_bad_answers(monkeypatch):
     # 후보에 없는 id 추천 · 데이터에 없는 숫자 · 데이터 밖 질문에 단정 → 점검에서 걸려야 함
+    """추천 결과 점검이 근거 없는 답변을 실패로 표시하는지 확인합니다."""
     fake = _fake({"recommendations": [{"id": 1, "title": "통계 과제", "reason": "30분이면 무조건 끝납니다", "matched": []}],
                   "excluded": [], "check_before": [], "answer_to_question": "네, 연장되었습니다"})
     monkeypatch.setattr(llm, "call_llm_json", fake)
@@ -88,6 +95,7 @@ def test_recommend_checks_catch_bad_answers(monkeypatch):
 
 # ── 2교시: 후기 분석 ──
 def test_simple_sentiment_rule_and_limits():
+    """규칙 기반 감성 분류와 점수 범위가 기대한 대로인지 확인합니다."""
     assert feedback.simple_sentiment("가볍고 조용해서 좋아요") == "긍정"
     assert feedback.simple_sentiment("연결이 자주 끊겨서 불편함") == "부정"
     # 수업에서 말한 한계: 섞인 문장은 중립, 돌려 말한 부정은 못 잡음
@@ -96,6 +104,7 @@ def test_simple_sentiment_rule_and_limits():
 
 
 def test_review_analysis_checks_and_todo_candidates(monkeypatch):
+    """후기 분석 점검과 개선 할 일 후보가 만들어지는지 확인합니다."""
     data = feedback.load_reviews()
     good = {"overall": "중립", "per_review": [{"id": r["id"], "sentiment": r["label"], "issues": []} for r in data["reviews"]],
             "pros": [{"text": "회의록 정리", "review_ids": [1]}], "cons": [{"text": "응답 속도", "review_ids": [4, 8]},
@@ -116,11 +125,13 @@ def test_review_analysis_checks_and_todo_candidates(monkeypatch):
 
 # ── 1교시: 상세 소개 + 근거 대조·자동 수정 ──
 def test_detail_grounding_fix_flow(monkeypatch):
+    """상세 소개에서 근거 없는 문장을 찾아 고치고 다시 대조하는지 확인합니다."""
     draft = {"one_line": "AI To-Do 비서", "benefits": ["회의록에서 할 일", "생산성이 2배", "근거 번호"], "detail": "...",
              "before_use": ["AI 제안은 확인 후 저장", "STT는 OpenAI 키 필요", "로그인 없음, SQLite 저장", "휴대폰 화면 미최적화"]}
     fixed = dict(draft, benefits=["회의록에서 할 일", "마감일을 실제 날짜로", "근거 번호"])
 
     def fake(user, system=None, **kw):
+        """상세 소개 근거 대조 테스트용 가짜 LLM 입니다."""
         if system and system.startswith("당신은 상세 페이지 문장을"):
             ok = "생산성" not in user
             return {"rows": [{"field": "benefits", "sentence": "생산성이 2배", "grounded": ok, "why": "근거 자료에 없음"}]}, "{}", 0.01
@@ -140,6 +151,7 @@ def test_detail_grounding_fix_flow(monkeypatch):
 
 def test_recommend_number_check_allows_derived_values():
     # 실측 1회차 오탐: 오늘 날짜의 '01', 남는 시간 '20'(60-40) 이 근거 없는 숫자로 잡혔다 → 계산값은 허용
+    """추천 합계처럼 코드가 계산한 숫자는 점검에서 허용되는지 확인합니다."""
     cands = [{"id": 2, "title": "발표 자료 검토하기", "due_date": "2026-12-03", "priority": "medium", "category": "학업", "est_minutes": 40}]
     res = {"recommendations": [{"id": 2, "reason": "오늘(2026-12-01)부터 2일 남았고 40분이면 끝나 남는 20분은 정리에 씀"}],
            "excluded": [], "check_before": ["최신 공지 확인"]}

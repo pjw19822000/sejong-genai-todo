@@ -40,6 +40,7 @@ def fake_embed(texts):
 
 # ── 12주차 1교시: 메타데이터·접근 권한·버전 ──
 def test_doc_metadata_access_and_version(monkeypatch, tmp_path):
+    """문서 메타데이터(권한·버전)가 저장되고 권한에 따라 검색이 걸러지는지 확인합니다."""
     monkeypatch.setattr(llm, "embed", fake_embed)
     rag.reset()
     for name, ver, acc, body in [("보안v1.txt", "v1", "전체", "보안 점검 마감은 11월 28일입니다."),
@@ -64,6 +65,7 @@ def test_doc_metadata_access_and_version(monkeypatch, tmp_path):
 
 # ── 12주차 2교시: 회의록 품질 점검 ──
 def test_check_meeting_flags_missing_and_invented():
+    """회의록 점검이 빠진 담당자·원문에 없는 내용을 표시하는지 확인합니다."""
     res = {"action_items": [{"title": "최종 시안 공유", "owner": "이서연", "due_text": "수요일까지", "due_date": "2026-11-25"},
                             {"title": "설문 문항 초안", "owner": "미정", "due_text": None, "due_date": None},
                             {"title": "경품 견적", "owner": "최유진", "due_text": "금요일까지", "due_date": "2026-11-27"}]}
@@ -84,10 +86,12 @@ def test_plan_is_repaired_by_code(monkeypatch):
 
 
 def test_agent_end_to_end_with_fake_llm(monkeypatch):
+    """가짜 LLM 으로 업무 자동화 에이전트 전체 흐름(계획→도구→안전 점검)이 끝나는지 확인합니다."""
     plan = {"steps": [{"name": "요약", "tool": "summarize_meeting", "why": ""}, {"name": "할 일", "tool": "extract_todos", "why": ""},
                       {"name": "메일", "tool": "draft_email", "why": ""}, {"name": "점검", "tool": "safety_check", "why": ""}]}
 
     def fake(user, system=None, **k):
+        """테스트용 가짜 LLM 입니다. 실제 API 를 호출하지 않습니다."""
         if system and "계획 담당" in system:
             return json.dumps(plan)
         if system and "회의록 정리" in system:
@@ -105,6 +109,7 @@ def test_agent_end_to_end_with_fake_llm(monkeypatch):
 
 # ── 13주차: 콘텐츠 생성 점검 ──
 def test_content_checks_catch_hype_and_unknown_numbers():
+    """콘텐츠 점검이 과장 표현과 근거 없는 숫자를 잡아내는지 확인합니다."""
     facts = "정확도 100%(테스트 문장 7개), 회의록 2개 8개 일치"
     data = {"title": "무조건 성공하는 To-Do", "intro": "사용자 5000명이 선택!", "sections": [{"heading": "a", "body": "b"}] * 3,
             "closing": "지금 시작", "hashtags": ["#todo"]}
@@ -120,12 +125,14 @@ def test_content_checks_catch_hype_and_unknown_numbers():
 
 
 def test_content_week_without_done_todos_is_400():
+    """완료한 할 일이 없는데 주간 콘텐츠를 만들면 오류가 나는지 확인합니다."""
     for t in client.get("/api/todos").json():
         client.delete(f"/api/todos/{t['id']}")
     assert client.post("/api/content", json={"kind": "blog", "source": "week"}).status_code == 400
 
 
 def test_content_number_check_ignores_structure_fields():
+    """구조 필드(쪽수 등)의 숫자는 근거 없는 숫자로 오인하지 않는지 확인합니다."""
     from app.content import check_content
     data = {"title": "소개", "scenes": [{"no": 1, "seconds": 11, "visual": "화면", "narration": "말하듯 적어 보세요", "caption": "자막"},
                                        {"no": 2, "seconds": 10, "visual": "화면", "narration": "지금 써 보세요", "caption": "자막"},

@@ -16,6 +16,7 @@ CATEGORIES = ["학업", "업무", "생활", "건강", "기타"]
 
 
 def date_ctx(today: date | None = None) -> dict:
+    """오늘 날짜와 달력 표를 담은 컨텍스트를 만듭니다. 프롬프트에 기준일을 넣기 위해 씁니다."""
     today = today or date.today()
     return {"today": today.isoformat(), "weekday": WEEKDAYS[today.weekday()],
             "tomorrow": (today + timedelta(days=1)).isoformat(), "calendar": calendar_table(today)}
@@ -96,6 +97,7 @@ def strip_injection(text: str) -> tuple[str, list[str]]:
 
 
 def parse_tasks(text: str, version: str | None = None, today: date | None = None) -> dict:
+    """자연어 문장에서 할 일을 뽑아 정규화합니다. version 으로 프롬프트 V1~V4 를 고를 수 있습니다."""
     version = (version or config.PROMPT_VERSION).lower()
     system_t, user_t = prompts.PARSE_PROMPTS[version]
     ctx = date_ctx(today)
@@ -133,6 +135,7 @@ def parse_tasks(text: str, version: str | None = None, today: date | None = None
 # ── 2. 문서 RAG ───────────────────────────────────────────────
 def extract_from_docs(query: str = "이 문서에서 내가 해야 할 일과 마감일을 모두 찾아줘", top_k: int = 4,
                       doc_id: str | None = None, today: date | None = None) -> dict:
+    """업로드된 문서를 검색(RAG)한 뒤, 근거 안에서 할 일과 마감일을 추출합니다."""
     hits = rag.search(query, top_k=top_k, doc_id=doc_id)
     if not hits:
         return {"tasks": [], "hits": [], "raw": "검색된 문서가 없습니다."}
@@ -177,6 +180,7 @@ def ask_docs(question: str, top_k: int = 4, use_rag: bool = True, role: str | No
 
 # ── 3. 회의록 → 요약 + 액션 아이템 ───────────────────────────
 def summarize_meeting(text: str, version: str = "v2", today: date | None = None) -> dict:
+    """회의록을 요약하고 담당자별 할 일을 뽑습니다. version=v2 가 기본(구조화 출력)입니다."""
     ctx = date_ctx(today)
     t0 = time.time()
     if version == "v1":
@@ -194,6 +198,7 @@ def summarize_meeting(text: str, version: str = "v2", today: date | None = None)
 
 # ── 4. 오늘의 브리핑 ─────────────────────────────────────────
 def briefing(today: date | None = None) -> dict:
+    """미완료 할 일을 모아 오늘의 실행 계획(브리핑)을 생성합니다."""
     todos = db.list_todos(include_done=False)
     if not todos:
         return {"briefing": "미완료 할 일이 없습니다. 오늘은 여유롭게 보내세요!"}

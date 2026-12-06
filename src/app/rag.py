@@ -15,6 +15,7 @@ COLLECTION = "todo_docs"
 
 
 def _collection():
+    """Chroma 클라이언트와 문서 컬렉션을 한 번만 만들어 재사용합니다."""
     global _client
     if _client is None:
         _client = chromadb.PersistentClient(path=str(config.DATA_DIR / "chroma"))
@@ -95,6 +96,7 @@ def _version_num(v: str) -> float:
 
 
 def list_docs() -> list[dict]:
+    """저장된 문서를 doc_id 기준으로 묶어 목록으로 반환합니다."""
     got = _collection().get(include=["metadatas"])
     seen = {}
     for m in got["metadatas"]:
@@ -114,6 +116,7 @@ def list_docs() -> list[dict]:
 
 
 def delete_doc(doc_id: str):
+    """지정한 doc_id 의 조각(chunk)을 컬렉션에서 삭제합니다."""
     _collection().delete(where={"doc_id": doc_id})
 
 
@@ -152,6 +155,7 @@ def search(query: str, top_k: int = 4, doc_id: str | None = None, role: str | No
 def format_context(hits: list[dict]) -> str:
     """LLM 에 보낼 근거 묶음. 메타데이터(부서·버전·구버전 여부)를 함께 붙여 출처를 밝히게 한다."""
     def head(h):
+        """검색 결과 한 건의 출처 한 줄(제목·버전·권한·유사도)을 만듭니다."""
         ver = h.get("version", "")
         old = " · 구버전" if h.get("outdated") else ""
         return f"({h.get('title', h['doc_name'])} {ver}{old} · {h.get('department', '')} · p.{h['page']})"

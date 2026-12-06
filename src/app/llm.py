@@ -20,6 +20,7 @@ _anthropic = None
 
 
 def get_client() -> OpenAI:
+    """OpenAI 호환 LLM 클라이언트를 만듭니다. LLM_BASE_URL 이 있으면 그 주소(로컬 Ollama 등)를 씁니다."""
     global _client
     if _client is None:
         _client = OpenAI(api_key=config.OPENAI_API_KEY or "missing", base_url=config.LLM_BASE_URL)
@@ -27,6 +28,7 @@ def get_client() -> OpenAI:
 
 
 def get_embed_client() -> OpenAI:
+    """임베딩 전용 OpenAI 호환 클라이언트를 만듭니다. Claude 는 임베딩 API 가 없어 EMBED_BASE_URL 을 따로 씁니다."""
     global _embed_client
     if _embed_client is None:
         _embed_client = OpenAI(api_key=config.EMBED_API_KEY or "missing", base_url=config.EMBED_BASE_URL)
@@ -34,6 +36,7 @@ def get_embed_client() -> OpenAI:
 
 
 def get_anthropic():
+    """Anthropic 공식 SDK 클라이언트를 만듭니다 (LLM_PROVIDER=anthropic 일 때)."""
     global _anthropic
     if _anthropic is None:
         import anthropic

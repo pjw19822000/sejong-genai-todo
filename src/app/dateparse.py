@@ -13,10 +13,12 @@ WD = {"월": 0, "화": 1, "수": 2, "목": 3, "금": 4, "토": 5, "일": 6}
 
 
 def _month_end(y, m):
+    """해당 연·월의 마지막 날(date)을 반환합니다."""
     return date(y, m, calendar.monthrange(y, m)[1])
 
 
 def _infer_year(today: date, m: int, d: int) -> date | None:
+    """월·일만 있는 날짜에 연도를 붙입니다. 이미 많이 지난 날짜면 내년으로 봅니다."""
     try:
         cand = date(today.year, m, d)
     except ValueError:
@@ -27,6 +29,7 @@ def _infer_year(today: date, m: int, d: int) -> date | None:
 
 
 def resolve(text: str | None, today: date) -> str | None:
+    """한국어 마감 표현(due_text)을 YYYY-MM-DD 로 바꿉니다. 해석할 수 없으면 None 입니다."""
     if not text:
         return None
     s = re.sub(r"\s+", " ", str(text)).strip()

@@ -78,15 +78,26 @@ MD = f"""---
 title: AI To-Do 비서 — 생성형AI서비스개발 기말 프로젝트 포트폴리오
 ---
 
-<div class="cover" markdown="1">
+<div class="cover">
+<h1>AI To-Do 비서</h1>
+<p class="cover-sub">말로 적으면 정리해 주고, 회의록과 문서에서 할 일을 찾아 주는 To-Do 앱</p>
+<div class="cover-rule"></div>
+<p class="cover-kind">생성형AI서비스개발 최종 포트폴리오(기말고사 대체 과제)</p>
+<p class="cover-meta">담당 교수 김현정</p>
+<p class="cover-meta">AI실무활용학과 · 24932001 · 박정원</p>
+<p class="cover-meta">제출일 2026년 12월 8일</p>
+<p class="cover-school">세종사이버대학교</p>
+</div>
 
-# AI To-Do 비서
-### 말로 적으면 정리해 주고, 회의록과 문서에서 할 일을 찾아 주는 To-Do 앱
+## 프로젝트 개요
 
-생성형AI서비스개발 (김현정 교수) · 기말고사 대체 개별 프로젝트
+말로 적으면 정리해 주고, 회의록과 문서에서 할 일을 찾아 주는 To-Do 앱입니다.
+
+<div class="overview-grid" markdown="1">
 
 | 항목 | 내용 |
 |---|---|
+| 과목 | 생성형AI서비스개발 (김현정 교수) |
 | 학과 | AI실무활용학과 |
 | 학번 | 24932001 |
 | 이름 | 박정원 |
@@ -94,9 +105,9 @@ title: AI To-Do 비서 — 생성형AI서비스개발 기말 프로젝트 포트
 | GitHub | [GitHub 저장소 주소] |
 | 시연 영상 | [영상 주소] |
 
-![메인 화면](screenshots/03_parse_v4.png)
-
 </div>
+
+![메인 화면](screenshots/03_parse_v4.png)
 
 ## 목차
 1. 서비스 기획 의도
@@ -584,7 +595,7 @@ EXP_TAG=claude python experiments/run_week14.py                # 14주차: 상�
 | 시연 영상 (5분 이상 10분 이내) | `docs/video/out/final.mp4` 15장면 8분 50초, 본인 목소리 녹음 · 문장 단위 싱크(화면 1배속, 짧은 입력은 사람 속도 타이핑) · 자막 없음 · 1280×720 | ✔ |
 | 소스코드 한국어 주석 (모듈·클래스·함수 설명) | `src/app`·`tests` — 모듈 16/16 · 클래스 9/9 · 함수 119/119 | ✔ |
 | 표지 학과·학번·이름 | 표지 (AI실무활용학과 · 24932001 · 박정원) | ✔ |
-| GitHub·영상 주소 | 표지 · 12장 | 주소 확정 후 입력 |
+| GitHub·영상 주소 | 프로젝트 개요 · 12장 | 주소 확정 후 입력 |
 """
 
 # ── GitHub·영상 주소 (docs/links.json, docs/set_links.py 로 저장) ──
@@ -592,12 +603,19 @@ LINKS = json.loads((DOCS / "links.json").read_text(encoding="utf-8")) if (DOCS /
 GH, VID = LINKS.get("github"), LINKS.get("video")
 QR = lambda n: (f'<br><img src="images/qr_{n}.png" style="width:30mm;border:none;margin:4px 0 0">'
                 if (DOCS / "images" / f"qr_{n}.png").exists() else "")
-MD = MD.replace("| GitHub | [GitHub 저장소 주소] |", f"| GitHub | {GH}{QR('github')} |" if GH else "| GitHub | [GitHub 저장소 주소] |")
-MD = MD.replace("| 시연 영상 | [영상 주소] |\n\n![메인", (f"| 시연 영상 | {VID}{QR('video')} |" if VID else "| 시연 영상 | YouTube 링크 (업로드 후 입력) |") + "\n\n![메인")
+MD = MD.replace("| GitHub | [GitHub 저장소 주소] |", f"| GitHub | {GH} |" if GH else "| GitHub | [GitHub 저장소 주소] |")
+MD = MD.replace("| 시연 영상 | [영상 주소] |", f"| 시연 영상 | {VID} |" if VID else "| 시연 영상 | YouTube 링크 (업로드 후 입력) |")
+_qr_items = []
+if (DOCS / "images" / "qr_github.png").exists():
+    _qr_items.append('<div class="qr-item"><img src="images/qr_github.png" alt="GitHub QR"><br>GitHub</div>')
+if (DOCS / "images" / "qr_video.png").exists():
+    _qr_items.append('<div class="qr-item"><img src="images/qr_video.png" alt="시연 영상 QR"><br>시연 영상</div>')
+if _qr_items:
+    MD = MD.replace("</div>\n\n![메인 화면]", f'<div class="qrbox">{"".join(_qr_items)}</div>\n\n</div>\n\n![메인 화면]', 1)
 MD = MD.replace("[GitHub 저장소 주소]", GH or "[GitHub 저장소 주소]")
 MD = MD.replace("[영상 주소]", VID or "YouTube 링크 (업로드 후 입력)")
-MD = MD.replace("| GitHub·영상 주소 | 표지 · 12장 | 주소 확정 후 입력 |",
-                f"| GitHub·영상 주소 | 표지 · 12장 | {'✔' if GH and VID else ('GitHub ✔ · 영상 주소는 업로드 후 입력' if GH else '주소 확정 후 입력')} |")
+MD = MD.replace("| GitHub·영상 주소 | 프로젝트 개요 · 12장 | 주소 확정 후 입력 |",
+                f"| GitHub·영상 주소 | 프로젝트 개요 · 12장 | {'✔' if GH and VID else ('GitHub ✔ · 영상 주소는 업로드 후 입력' if GH else '주소 확정 후 입력')} |")
 # ── Markdown 보정: 목록 앞 빈 줄, 굵은 한 줄 소제목, 그림+설명 묶음 ──
 # 10장 실행 화면용 잘라내기: 파일명 → (왼쪽 패널만 / 아래쪽 y 제한 / 전체, 쪽 너비 %)
 SHOT_CROP = {
@@ -659,6 +677,13 @@ def fix_md(md):
         return f'<div class="{cls}" markdown="1">\n\n' + m.group(1) + "\n\n" + m.group(2).strip() + "\n\n</div>\n\n"
 
     md = re.sub(r"(\*\*[①-⑨][^\n]*\*\*)\n\n((?:!\[[^\n]*\]\([^)\n]*\)\n\n?)+)", wrap, md)
+    # 7-2·7-3·7-4, 8-2·8-3·8-4: 소제목·설명·그림을 한 쪽에 묶고, 그림은 남은 높이에 맞게 줄인다.
+    md = re.sub(
+        r"(### (?:7-2|7-3|7-4|8-2|8-3|8-4)\. .*?!\[[^\]]*\]\([^)]+\)\n)",
+        lambda m: f'<div class="secfig" markdown="1">\n\n{m.group(1).rstrip()}\n\n</div>\n\n',
+        md,
+        flags=re.S,
+    )
     s10, e10 = md.index("## 10. 실행 화면"), md.index("## 11. 회고")
     shot = r"(!\[[^\]]*\]\()(screenshots/[^)\n]+\.png)\)"
     md = (re.sub(shot, lambda m: m.group(1) + fit_shot(m.group(2)) + ")", md[:s10])
@@ -691,11 +716,14 @@ print("portfolio.md written")
 import markdown  # noqa: E402
 
 CSS = """
-@page { size: A4; margin: 16mm 14mm 16mm 14mm; @bottom-center { content: counter(page); } }
-body { font-family: 'Noto Sans CJK KR', 'Gothic A1', sans-serif; font-size: 10.2pt; line-height: 1.6; color: #1f2937; }
+@page { size: A4; margin: 16mm 14mm 16mm 14mm; @bottom-center { content: counter(page); font-size: 9pt; color: #6b7280; } }
+@page:first { margin: 0; @bottom-center { content: none; } }
+body { font-family: 'Noto Sans CJK KR', 'Gothic A1', sans-serif; font-size: 10.2pt; line-height: 1.6; color: #1f2937; word-break: keep-all; }
 h1 { font-size: 26pt; color: #3730a3; margin: 0 0 6px; }
 h2 { font-size: 16pt; color: #3730a3; border-bottom: 2px solid #c7d2fe; padding-bottom: 4px; margin-top: 26px; page-break-after: avoid; break-after: avoid; }
 h2.pb { page-break-before: always; break-before: page; margin-top: 0; }
+h2.toc { page-break-before: always; break-before: page; margin-top: 0; }
+h2.overview { margin-top: 0; }
 h3 { font-size: 12.5pt; color: #4338ca; margin-top: 18px; page-break-after: avoid; break-after: avoid; }
 h4 { font-size: 11pt; color: #4338ca; margin: 14px 0 6px; page-break-after: avoid; break-after: avoid; }
 table { border-collapse: collapse; width: 100%; margin: 8px 0 12px; font-size: 8.6pt; page-break-inside: auto; }
@@ -717,10 +745,22 @@ img { max-width: 100%; border: 1px solid #e5e7eb; border-radius: 6px; margin: 6p
 .fig.two p { display: inline-block; width: 48.5%; vertical-align: top; margin: 0 1% 0 0; }
 .fig.two img { width: 100% !important; }
 .nw { white-space: nowrap; }
-.cover { text-align: left; page-break-after: always; }
-.cover h3 { color: #4b5563; font-weight: 500; }
-.cover table { width: 60%; font-size: 10pt; }
-.cover img { width: 88%; }
+.secfig { break-inside: avoid; page-break-inside: avoid; margin: 0 0 10px; }
+.secfig h3 { margin-top: 10px; }
+.secfig img { max-height: 88mm; width: auto !important; max-width: 100% !important; object-fit: contain; display: block; }
+.cover { text-align: center; page-break-after: always; break-after: page; padding: 70mm 22mm 28mm; }
+.cover h1 { font-size: 38pt; color: #3730a3; margin: 8px 0 18px; line-height: 1.25; letter-spacing: -0.03em; }
+.cover-sub { font-size: 13pt; color: #4b5563; margin: 0 auto 28px; max-width: 140mm; line-height: 1.7; font-weight: 400; }
+.cover-rule { width: 28mm; height: 3px; background: #6366f1; margin: 0 auto 32px; border-radius: 2px; }
+.cover-kind { font-size: 13pt; color: #3730a3; font-weight: 600; margin: 0 0 28px; }
+.cover-meta { font-size: 12.5pt; color: #1f2937; margin: 0 0 10px; }
+.cover-school { font-size: 13pt; color: #4338ca; font-weight: 600; margin: 36px 0 0; }
+.cover img, .cover table { display: none; }
+.overview-grid table { width: 62%; display: inline-table; vertical-align: top; font-size: 10.5pt; margin: 8px 0 16px; }
+.overview-grid th:first-child, .overview-grid td:first-child { white-space: nowrap; width: 22mm; }
+.qrbox { display: inline-block; width: 34%; vertical-align: top; text-align: center; padding-top: 8px; }
+.qr-item { display: inline-block; margin: 0 6px 10px; font-size: 9.5pt; color: #4338ca; }
+.qr-item img { width: 30mm; border: 1px solid #e0e7ff; border-radius: 8px; margin: 0 0 4px; }
 """
 
 
@@ -738,9 +778,12 @@ def build_pdf(md, toc_pages=None):
         html_body = html_body.replace(f'src="screenshots/fit/{name}"', f'src="screenshots/fit/{name}" style="width:{width}%"')
     # 6줄 이하의 짧은 표는 쪽 사이에서 쪼개지지 않게 한다
     html_body = re.sub(r"<table>(.*?)</table>", lambda m: ('<table class="keept">' if m.group(1).count("<tr>") <= 7 else "<table>") + m.group(1) + "</table>", html_body, flags=re.S)
+    html_body = html_body.replace("<h2>프로젝트 개요", '<h2 class="overview">프로젝트 개요')
     html_body = html_body.replace("<h2>목차", '<h2 class="toc">목차')
-    # 1~13장은 각각 새 쪽에서 시작한다 (목차는 표지 다음 단독 쪽)
+    # 1~13장은 각각 새 쪽에서 시작한다 (목차는 개요 다음 단독 쪽)
     html_body = re.sub(r"<h2>(\d+)\. ", r'<h2 class="pb">\1. ', html_body)
+    # 개요 쪽 메인 화면은 표를 밀어내지 않게 조금 줄인다
+    html_body = html_body.replace('alt="메인 화면"', 'alt="메인 화면" style="width:72%;margin-top:8px"')
     html_body = re.sub(r"(?<![\w/-])(V4-[abc])(?![\w-])", r'<span class="nw">\1</span>', html_body)
     # 25줄 미만의 짧은 코드 블록은 쪽 사이에서 잘리지 않게 한다 (긴 프롬프트 블록은 제외)
     html_body = re.sub(r"<pre>(.*?)</pre>", lambda m: ('<pre class="keep">' if m.group(1).count("\n") < 25 else "<pre>") + m.group(1) + "</pre>", html_body, flags=re.S)
@@ -756,12 +799,14 @@ def find_chapter_pages():
     titles = {int(m.group(1)): m.group(2).strip() for m in re.finditer(r"(?m)^## (\d+)\. (.+)$", MD)}
     n_pages = int(re.search(r"Pages:\s+(\d+)", subprocess.run(["pdfinfo", str(DOCS / "portfolio.pdf")], capture_output=True, text=True).stdout).group(1))
     found = {}
-    for pg in range(2, n_pages + 1):
+    for pg in range(1, n_pages + 1):
         txt = subprocess.run(["pdftotext", "-f", str(pg), "-l", str(pg), str(DOCS / "portfolio.pdf"), "-"], capture_output=True, text=True).stdout
-        if pg == 2:  # 2쪽 앞부분은 목차이므로 목차 마지막 줄 뒤부터만 찾는다
+        # 목차 쪽의 '1. … 13.' 목록을 장 시작으로 오인하지 않는다
+        lines = [ln.strip() for ln in txt.splitlines() if ln.strip()]
+        if lines and lines[0] == "목차" and "13. 제출 요건 점검표" in txt:
             txt = txt.split("13. 제출 요건 점검표", 1)[-1]
-        for n, t in titles.items():
-            if n not in found and re.search(rf"(?m)^{n}\. {re.escape(t[:6])}", txt):
+        for n, title in titles.items():
+            if n not in found and re.search(rf"(?m)^{n}\. {re.escape(title[:6])}", txt):
                 found[n] = pg
     return found
 

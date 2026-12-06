@@ -1,9 +1,12 @@
 <html><head><meta charset='utf-8'><style>
-@page { size: A4; margin: 16mm 14mm 16mm 14mm; @bottom-center { content: counter(page); } }
-body { font-family: 'Noto Sans CJK KR', 'Gothic A1', sans-serif; font-size: 10.2pt; line-height: 1.6; color: #1f2937; }
+@page { size: A4; margin: 16mm 14mm 16mm 14mm; @bottom-center { content: counter(page); font-size: 9pt; color: #6b7280; } }
+@page:first { margin: 0; @bottom-center { content: none; } }
+body { font-family: 'Noto Sans CJK KR', 'Gothic A1', sans-serif; font-size: 10.2pt; line-height: 1.6; color: #1f2937; word-break: keep-all; }
 h1 { font-size: 26pt; color: #3730a3; margin: 0 0 6px; }
 h2 { font-size: 16pt; color: #3730a3; border-bottom: 2px solid #c7d2fe; padding-bottom: 4px; margin-top: 26px; page-break-after: avoid; break-after: avoid; }
 h2.pb { page-break-before: always; break-before: page; margin-top: 0; }
+h2.toc { page-break-before: always; break-before: page; margin-top: 0; }
+h2.overview { margin-top: 0; }
 h3 { font-size: 12.5pt; color: #4338ca; margin-top: 18px; page-break-after: avoid; break-after: avoid; }
 h4 { font-size: 11pt; color: #4338ca; margin: 14px 0 6px; page-break-after: avoid; break-after: avoid; }
 table { border-collapse: collapse; width: 100%; margin: 8px 0 12px; font-size: 8.6pt; page-break-inside: auto; }
@@ -25,15 +28,37 @@ img { max-width: 100%; border: 1px solid #e5e7eb; border-radius: 6px; margin: 6p
 .fig.two p { display: inline-block; width: 48.5%; vertical-align: top; margin: 0 1% 0 0; }
 .fig.two img { width: 100% !important; }
 .nw { white-space: nowrap; }
-.cover { text-align: left; page-break-after: always; }
-.cover h3 { color: #4b5563; font-weight: 500; }
-.cover table { width: 60%; font-size: 10pt; }
-.cover img { width: 88%; }
+.secfig { break-inside: avoid; page-break-inside: avoid; margin: 0 0 10px; }
+.secfig h3 { margin-top: 10px; }
+.secfig img { max-height: 88mm; width: auto !important; max-width: 100% !important; object-fit: contain; display: block; }
+.cover { text-align: center; page-break-after: always; break-after: page; padding: 70mm 22mm 28mm; }
+.cover h1 { font-size: 38pt; color: #3730a3; margin: 8px 0 18px; line-height: 1.25; letter-spacing: -0.03em; }
+.cover-sub { font-size: 13pt; color: #4b5563; margin: 0 auto 28px; max-width: 140mm; line-height: 1.7; font-weight: 400; }
+.cover-rule { width: 28mm; height: 3px; background: #6366f1; margin: 0 auto 32px; border-radius: 2px; }
+.cover-kind { font-size: 13pt; color: #3730a3; font-weight: 600; margin: 0 0 28px; }
+.cover-meta { font-size: 12.5pt; color: #1f2937; margin: 0 0 10px; }
+.cover-school { font-size: 13pt; color: #4338ca; font-weight: 600; margin: 36px 0 0; }
+.cover img, .cover table { display: none; }
+.overview-grid table { width: 62%; display: inline-table; vertical-align: top; font-size: 10.5pt; margin: 8px 0 16px; }
+.overview-grid th:first-child, .overview-grid td:first-child { white-space: nowrap; width: 22mm; }
+.qrbox { display: inline-block; width: 34%; vertical-align: top; text-align: center; padding-top: 8px; }
+.qr-item { display: inline-block; margin: 0 6px 10px; font-size: 9.5pt; color: #4338ca; }
+.qr-item img { width: 30mm; border: 1px solid #e0e7ff; border-radius: 8px; margin: 0 0 4px; }
 </style></head><body><div class="cover">
 <h1>AI To-Do 비서</h1>
-<h3>말로 적으면 정리해 주고, 회의록과 문서에서 할 일을 찾아 주는 To-Do 앱</h3>
-<p>생성형AI서비스개발 (김현정 교수) · 기말고사 대체 개별 프로젝트</p>
-<table class="keept">
+<p class="cover-sub">말로 적으면 정리해 주고, 회의록과 문서에서 할 일을 찾아 주는 To-Do 앱</p>
+<div class="cover-rule"></div>
+<p class="cover-kind">생성형AI서비스개발 최종 포트폴리오(기말고사 대체 과제)</p>
+<p class="cover-meta">담당 교수 김현정</p>
+<p class="cover-meta">AI실무활용학과 · 24932001 · 박정원</p>
+<p class="cover-meta">제출일 2026년 12월 8일</p>
+<p class="cover-school">세종사이버대학교</p>
+</div>
+
+<h2 class="overview">프로젝트 개요</h2>
+<p>말로 적으면 정리해 주고, 회의록과 문서에서 할 일을 찾아 주는 To-Do 앱입니다.</p>
+<div class="overview-grid">
+<table>
 <thead>
 <tr>
 <th>항목</th>
@@ -41,6 +66,10 @@ img { max-width: 100%; border: 1px solid #e5e7eb; border-radius: 6px; margin: 6p
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>과목</td>
+<td>생성형AI서비스개발 (김현정 교수)</td>
+</tr>
 <tr>
 <td>학과</td>
 <td>AI실무활용학과</td>
@@ -59,31 +88,35 @@ img { max-width: 100%; border: 1px solid #e5e7eb; border-radius: 6px; margin: 6p
 </tr>
 <tr>
 <td>GitHub</td>
-<td>https://github.com/pjw19822000/sejong-genai-todo<br><img src="images/qr_github.png" style="width:30mm;border:none;margin:4px 0 0"></td>
+<td>https://github.com/pjw19822000/sejong-genai-todo</td>
 </tr>
 <tr>
 <td>시연 영상</td>
-<td>https://youtu.be/YJh3_tynvUU<br><img src="images/qr_video.png" style="width:30mm;border:none;margin:4px 0 0"></td>
+<td>https://youtu.be/YJh3_tynvUU</td>
 </tr>
 </tbody>
 </table>
-<p><img alt="메인 화면" src="screenshots/fit/03_parse_v4.png" /></p>
+<div class="qrbox">
+<div class="qr-item"><img src="images/qr_github.png" alt="GitHub QR"><br>GitHub</div>
+<div class="qr-item"><img src="images/qr_video.png" alt="시연 영상 QR"><br>시연 영상</div>
 </div>
+</div>
+<p><img alt="메인 화면" style="width:72%;margin-top:8px" src="screenshots/fit/03_parse_v4.png" /></p>
 <h2 class="toc">목차</h2>
 <ol>
-<li>서비스 기획 의도 — 3쪽</li>
-<li>대상 사용자와 사용 시나리오 — 4쪽</li>
-<li>아키텍처 — 5쪽</li>
-<li>주요 기능과 주차별 기술 대응표 — 7쪽</li>
-<li>프롬프트 설계와 V1 → V4 개선 기록 — 8쪽</li>
-<li>테스트 질문과 검증표 — 14쪽</li>
-<li>12~13주차 추가 기능 — 사내 문서 QA · 업무 자동화 · 콘텐츠 생성 — 17쪽</li>
-<li>14주차 추가 기능 — 서비스 상세 소개 · 후기 분석 · 조건 기반 추천 — 21쪽</li>
-<li>오류 수정 과정 — 25쪽</li>
-<li>실행 화면 — 27쪽</li>
-<li>회고와 향후 개선 — 30쪽</li>
-<li>실행 방법 · GitHub · 영상 링크 — 31쪽</li>
-<li>제출 요건 점검표 — 32쪽</li>
+<li>서비스 기획 의도 — 4쪽</li>
+<li>대상 사용자와 사용 시나리오 — 5쪽</li>
+<li>아키텍처 — 6쪽</li>
+<li>주요 기능과 주차별 기술 대응표 — 8쪽</li>
+<li>프롬프트 설계와 V1 → V4 개선 기록 — 9쪽</li>
+<li>테스트 질문과 검증표 — 15쪽</li>
+<li>12~13주차 추가 기능 — 사내 문서 QA · 업무 자동화 · 콘텐츠 생성 — 18쪽</li>
+<li>14주차 추가 기능 — 서비스 상세 소개 · 후기 분석 · 조건 기반 추천 — 23쪽</li>
+<li>오류 수정 과정 — 27쪽</li>
+<li>실행 화면 — 29쪽</li>
+<li>회고와 향후 개선 — 32쪽</li>
+<li>실행 방법 · GitHub · 영상 링크 — 33쪽</li>
+<li>제출 요건 점검표 — 34쪽</li>
 </ol>
 <hr />
 <h2 class="pb">1. 서비스 기획 의도</h2>
@@ -1469,6 +1502,7 @@ img { max-width: 100%; border: 1px solid #e5e7eb; border-radius: 6px; margin: 6p
 </tr>
 </tbody>
 </table>
+<div class="secfig">
 <h3>7-2. 사내 문서 QA — 권한과 버전</h3>
 <p>문서 4개(보안 공지 v1·v2, 과목 공지, 관리자 전용 인사 문서)를 올리고 질문 6개를 권한별로 물었습니다.</p>
 <table class="keept">
@@ -1528,6 +1562,8 @@ img { max-width: 100%; border: 1px solid #e5e7eb; border-radius: 6px; margin: 6p
 </table>
 <p><strong>6/6 기대대로</strong>. 단, 첫 실행에서는 관리자에게도 "관리자 전용 자료라 안내할 수 없다"며 답을 거절해 5/6이었습니다. 권한은 이미 코드가 검색 단계에서 걸렀다는 규칙을 프롬프트에 넣어 고쳤습니다(9장 #11).</p>
 <p><img alt="권한별 문서 질문" src="screenshots/fit/11_docs_role.png" style="width:58%" /></p>
+</div>
+<div class="secfig">
 <h3>7-3. 회의록 점검 + 업무 자동화 에이전트</h3>
 <p>목표 "회의록을 정리해서 담당자별 할 일과 참석자에게 보낼 후속 메일 초안을 만들어 줘"와 회의록 3개를 넣었습니다.</p>
 <table class="keept">
@@ -1574,6 +1610,8 @@ img { max-width: 100%; border: 1px solid #e5e7eb; border-radius: 6px; margin: 6p
 </table>
 <p><strong>합계: 담당자 11/11, 마감 11/11.</strong> 안전 점검(자동 발송 없음 · 메일 개인정보 · 원문에 없는 일정 · 확인 필요 · 사용자 확인)은 3건 모두 통과했습니다. 메일은 화면에 초안으로만 보여 주고, 앱에는 보내는 기능이 없습니다.</p>
 <p><img alt="업무 자동화 에이전트" src="screenshots/fit/12_agent.png" style="width:41%" /></p>
+</div>
+<div class="secfig">
 <h3>7-4. 콘텐츠 생성 4종 + 자동 점검</h3>
 <p>대상 "일과 학업을 함께 하는 직장인 학생", 목적 "서비스 소개와 사용 유도", 톤 "친근하지만 신뢰감 있게"로 생성했습니다.</p>
 <table class="keept">
@@ -1612,6 +1650,7 @@ img { max-width: 100%; border: 1px solid #e5e7eb; border-radius: 6px; margin: 6p
 <li>톤·대상 적합성은 코드로 판단하기 어려워 '사람 확인(👀)'으로 남겼습니다. 썸네일 이미지는 앱에서 만들지 않고 프롬프트까지만 만듭니다.</li>
 </ul>
 <p><img alt="콘텐츠 생성" src="screenshots/fit/13_content.png" style="width:88%" /></p>
+</div>
 <h3>7-5. 기말 과제 안내(13주차 3교시)와의 대응</h3>
 <p>36강에서 안내한 "반복되는 작은 업무 하나를 골라 입력 → 처리 단계 → 출력 → 사람 확인 지점을 보여 주고, 프롬프트 버전을 남기라"는 기준에 맞춰 정리하면 다음과 같습니다.</p>
 <table class="keept">
@@ -1673,6 +1712,7 @@ img { max-width: 100%; border: 1px solid #e5e7eb; border-radius: 6px; margin: 6p
 </tr>
 </tbody>
 </table>
+<div class="secfig">
 <h3>8-2. 서비스 상세 소개 — 문장별 근거 대조</h3>
 <table class="keept">
 <thead>
@@ -1709,6 +1749,8 @@ img { max-width: 100%; border: 1px solid #e5e7eb; border-radius: 6px; margin: 6p
 <li>주의: 대조 판단도 LLM이 하므로 실행마다 다를 수 있습니다. 실행 2에서는 "소규모…보장하지 않습니다"를 근거 없음으로 잡았지만, 실행 3에서는 비슷한 문장 "작은 규모의 테스트 결과"를 통과시켰습니다. 그래서 숫자·한계 유지처럼 코드로 확인할 수 있는 부분은 코드가 따로 점검합니다.</li>
 </ul>
 <p><img alt="서비스 상세 소개 근거 대조" src="screenshots/fit/16_detail.png" style="width:82%" /></p>
+</div>
+<div class="secfig">
 <h3>8-3. 사용자 후기 분석 → 개선 할 일</h3>
 <table class="keept">
 <thead>
@@ -1738,6 +1780,8 @@ img { max-width: 100%; border: 1px solid #e5e7eb; border-radius: 6px; margin: 6p
 <li>점검 5가지(근거성·대표성·감성·주의 문구·부정 후기 반영) 모두 통과, 20.44초.</li>
 </ul>
 <p><img alt="후기 분석" src="screenshots/fit/15_reviews.png" style="width:52%" /></p>
+</div>
+<div class="secfig">
 <h3>8-4. 조건 기반 할 일 추천 — 5가지 테스트</h3>
 <table class="keept">
 <thead>
@@ -1783,6 +1827,7 @@ img { max-width: 100%; border: 1px solid #e5e7eb; border-radius: 6px; margin: 6p
 </table>
 <p><strong>5/5 통과.</strong> 실행 1~3에서 찾은 문제 3가지(아래 9장 #15~#17)를 고친 뒤의 결과입니다.</p>
 <p><img alt="조건 기반 추천" src="screenshots/fit/14_recommend.png" style="width:52%" /></p>
+</div>
 <h3>8-5. 14주차에서 지킨 원칙</h3>
 <ul>
 <li>조건 판단(시간·용도·마감·제외)과 합계 계산은 <strong>코드</strong>, 추천 이유·문장은 <strong>LLM</strong>, 저장은 <strong>사람</strong> — 앞선 주차와 같은 역할 분담입니다.</li>
@@ -2109,7 +2154,7 @@ EXP_TAG=claude python experiments/run_week14.py                # 14주차: 상�
 </tr>
 <tr>
 <td>GitHub·영상 주소</td>
-<td>표지 · 12장</td>
+<td>프로젝트 개요 · 12장</td>
 <td>✔</td>
 </tr>
 </tbody>

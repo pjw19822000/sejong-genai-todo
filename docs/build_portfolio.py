@@ -34,6 +34,11 @@ def section(tag, title_start, demote=1):
     return "\n".join(out).strip()
 
 
+def renum_rag(t):
+    """report.md 의 '3-1.' 같은 소제목 번호를 포트폴리오 장 번호(6-2-1.)로 바꾼다."""
+    return re.sub(r'(?m)^(#+) 3-(\d)\.', r'\1 6-2-\2.', t)
+
+
 def jrows(tag, fname):
     return json.load(open(RES / tag / fname, encoding="utf-8"))
 
@@ -296,7 +301,7 @@ V2 실제 결과 (M1 마케팅팀 회의) — 요약: {m1['summary']}
 
 ### 6-2. 문서 RAG 검증 (6주차 테스트 질문표 형식)
 
-{section('claude', '3. 문서 RAG')}
+{renum_rag(section('claude', '3. 문서 RAG'))}
 
 **해석**
 - LLM 단독은 문서를 모르므로 모든 질문에 일반론으로 답했습니다 (예: "보통 90일 주기로…"). RAG는 문서 근거로 6개 모두 기준을 지켰고, 문서에 없는 질문 2개는 정확히 "문서에서 확인할 수 없습니다."라고 답했습니다.
@@ -313,7 +318,6 @@ V2 실제 결과 (M1 마케팅팀 회의) — 요약: {m1['summary']}
 | test_normalize_task / test_due_text_overrides_llm_date | 잘못된 날짜 버림, "높음"→high, 지어낸 날짜 제거 | 통과 |
 | test_calendar_table / test_dateparse | "금요일", "다음 주 화요일", "이번 주 안에", "다다음 주 월요일", 기간 "~" 등 11개 표현 | 통과 |
 | test_chunk_text / test_parse_with_fake_llm | 조각 길이, 가짜 LLM으로 파싱→저장 흐름 | 통과 |
-
 | test_doc_metadata_access_and_version | 메타데이터 저장, 권한별 검색 필터, 구버전 표시 (12주차) | 통과 |
 | test_check_meeting_flags_missing_and_invented | 담당자·마감 누락 → 확인 필요, 원문에 없는 마감 경고 | 통과 |
 | test_plan_is_repaired_by_code / test_agent_end_to_end_with_fake_llm | 잘못된 도구 순서를 코드가 고침, 가짜 LLM으로 에이전트 전체 흐름·메일 개인정보 가림 | 통과 |
@@ -578,6 +582,7 @@ EXP_TAG=claude python experiments/run_week14.py                # 14주차: 상�
 | 정보 부족 되묻기·조건 충돌 대안·최신성 (39강) | 8-4 | ✔ |
 | API 키를 화면·코드·문서에 노출하지 않음 | `.env`(저장소 제외), `.env.example` | ✔ |
 | 시연 영상 (5분 이상 10분 이내) | `docs/video/out/final.mp4` 15장면 8분 50초, 본인 목소리 녹음 · 문장 단위 싱크(화면 1배속, 짧은 입력은 사람 속도 타이핑) · 자막 없음 · 1280×720 | ✔ |
+| 소스코드 한국어 주석 (모듈·클래스·함수 설명) | `src/app`·`tests` — 모듈 16/16 · 클래스 9/9 · 함수 119/119 | ✔ |
 | 표지 학과·학번·이름 | 표지 (AI실무활용학과 · 24932001 · 박정원) | ✔ |
 | GitHub·영상 주소 | 표지 · 12장 | 주소 확정 후 입력 |
 """
@@ -593,37 +598,176 @@ MD = MD.replace("[GitHub 저장소 주소]", GH or "[GitHub 저장소 주소]")
 MD = MD.replace("[영상 주소]", VID or "YouTube 링크 (업로드 후 입력)")
 MD = MD.replace("| GitHub·영상 주소 | 표지 · 12장 | 주소 확정 후 입력 |",
                 f"| GitHub·영상 주소 | 표지 · 12장 | {'✔' if GH and VID else ('GitHub ✔ · 영상 주소는 업로드 후 입력' if GH else '주소 확정 후 입력')} |")
+# ── Markdown 보정: 목록 앞 빈 줄, 굵은 한 줄 소제목, 그림+설명 묶음 ──
+# 10장 실행 화면용 잘라내기: 파일명 → (왼쪽 패널만 / 아래쪽 y 제한 / 전체, 쪽 너비 %)
+SHOT_CROP = {
+    "02_parse_v1.png": ("left", 58), "03_parse_v4.png": ("left", 58), "05_meeting.png": ("left", 58),
+    "06_docs_extract.png": ("left", 58), "07_docs_qa.png": ("left", 46), "08_docs_qa_unknown.png": ("left", 46),
+    "04_todo_list.png": ("top620", 74), "09_briefing.png": ("top700", 74), "10_fastapi_docs.png": ("full", 62),
+}
+# 7·8장 본문 화면(영상 녹화 장면에서 뽑은 1280×720): 오른쪽에 잘려 나간 '내 할 일' 목록을 빼고 왼쪽 결과 패널만 (오른쪽 x 좌표, 쪽 너비 %)
+SHOT_BODY_CROP = {"11_docs_role.png": (735, 58), "12_agent.png": (635, 41), "13_content.png": (1050, 88),
+                  "14_recommend.png": (675, 52), "15_reviews.png": (675, 52), "16_detail.png": (978, 82)}
+SHOT_WIDTH = {}
+
+
+def fit_shot(rel, crop=False):
+    """화면 캡처의 아래쪽 빈 배경(과 10장에서는 필요 없는 오른쪽 패널)을 잘라 낸 사본을 docs/screenshots/fit/ 에 만들고
+    그 경로를 돌려준다. 원본 캡처는 그대로 둔다."""
+    try:
+        from PIL import Image, ImageChops
+    except ImportError:
+        return rel
+    src = DOCS / rel
+    im = Image.open(src).convert("RGB")
+    w, h = im.size
+    mode, width = SHOT_CROP.get(src.name, ("full", 76)) if crop else ("full", 76)
+    if not crop and src.name in SHOT_BODY_CROP:
+        x2, wpct = SHOT_BODY_CROP[src.name]
+        im = im.crop((0, 0, x2, h))
+        SHOT_WIDTH[src.name] = wpct
+        w, h = im.size
+    if mode == "left":
+        im = im.crop((0, 0, 716, h))
+    elif mode.startswith("top"):
+        im = im.crop((0, 0, w, min(h, int(mode[3:]))))
+    w, h = im.size
+    bg = Image.new("RGB", im.size, im.getpixel((3, h - 3)))
+    box = ImageChops.difference(im, bg).convert("L").point(lambda v: 255 if v > 14 else 0).getbbox()
+    if box and mode in ("full", "left"):
+        im = im.crop((0, 0, w, min(h, box[3] + 28)))
+    name = ("fig_" if crop else "") + src.name
+    out = DOCS / "screenshots" / "fit" / name
+    out.parent.mkdir(exist_ok=True)
+    im.save(out)
+    if crop:
+        SHOT_WIDTH[name] = width
+    return f"screenshots/fit/{name}"
+
+
+def fix_md(md):
+    """파이썬 markdown 이 목록·소제목을 올바로 해석하도록 보정한다 (코드 블록 안은 건드리지 않음)."""
+    # 10장 실행 화면: 설명(①~⑧)과 이어지는 그림을 한 덩어리로 묶어 쪽 사이에서 떨어지지 않게 한다.
+    def wrap(m):
+        """그림 1~2장과 설명을 한 덩어리로. 왼쪽 패널만 자른 그림 1장짜리는 반쪽 너비(half)로 두 개씩 나란히."""
+        imgs = re.findall(r"\(screenshots/([^)\n]+\.png)\)", m.group(2))
+        cls = "fig"
+        if len(imgs) == 2:
+            cls += " two"
+        elif len(imgs) == 1 and SHOT_CROP.get(imgs[0], ("", 0))[0] == "left":
+            cls += " half"
+        return f'<div class="{cls}" markdown="1">\n\n' + m.group(1) + "\n\n" + m.group(2).strip() + "\n\n</div>\n\n"
+
+    md = re.sub(r"(\*\*[①-⑨][^\n]*\*\*)\n\n((?:!\[[^\n]*\]\([^)\n]*\)\n\n?)+)", wrap, md)
+    s10, e10 = md.index("## 10. 실행 화면"), md.index("## 11. 회고")
+    shot = r"(!\[[^\]]*\]\()(screenshots/[^)\n]+\.png)\)"
+    md = (re.sub(shot, lambda m: m.group(1) + fit_shot(m.group(2)) + ")", md[:s10])
+          + re.sub(shot, lambda m: m.group(1) + fit_shot(m.group(2), crop=True) + ")", md[s10:e10])
+          + re.sub(shot, lambda m: m.group(1) + fit_shot(m.group(2)) + ")", md[e10:]))
+    out, fence, prev = [], False, ""
+    for ln in md.split("\n"):
+        if ln.startswith("```"):
+            fence = not fence
+            out.append(ln)
+            prev = ln
+            continue
+        if not fence:
+            if re.fullmatch(r"\*\*[^*]+\*\*", ln):
+                ln = "#### " + ln.strip("*")
+            is_item = re.match(r"(- |\d+\. )", ln)
+            prev_item = re.match(r"(- |\d+\. |\s+\S)", prev)
+            if is_item and prev.strip() and not prev_item and not prev.startswith("|") and not prev.startswith("#"):
+                out.append("")
+        out.append(ln)
+        prev = ln
+    return "\n".join(out)
+
+
+MD = fix_md(MD)
 (DOCS / "portfolio.md").write_text(MD, encoding="utf-8")
 print("portfolio.md written")
 
 # ── PDF 변환 ──
 import markdown  # noqa: E402
 
-body = MD.split("---\n", 2)[2]
-html_body = markdown.markdown(body, extensions=["tables", "fenced_code", "md_in_html"])
 CSS = """
 @page { size: A4; margin: 16mm 14mm 16mm 14mm; @bottom-center { content: counter(page); } }
 body { font-family: 'Noto Sans CJK KR', 'Gothic A1', sans-serif; font-size: 10.2pt; line-height: 1.6; color: #1f2937; }
 h1 { font-size: 26pt; color: #3730a3; margin: 0 0 6px; }
-h2 { font-size: 16pt; color: #3730a3; border-bottom: 2px solid #c7d2fe; padding-bottom: 4px; margin-top: 26px; page-break-after: avoid; }
-h2:not(:first-of-type) { page-break-before: always; }
-h3 { font-size: 12.5pt; color: #4338ca; margin-top: 18px; page-break-after: avoid; }
-h4 { font-size: 11pt; color: #4338ca; }
+h2 { font-size: 16pt; color: #3730a3; border-bottom: 2px solid #c7d2fe; padding-bottom: 4px; margin-top: 26px; page-break-after: avoid; break-after: avoid; }
+h2.pb { page-break-before: always; break-before: page; margin-top: 0; }
+h3 { font-size: 12.5pt; color: #4338ca; margin-top: 18px; page-break-after: avoid; break-after: avoid; }
+h4 { font-size: 11pt; color: #4338ca; margin: 14px 0 6px; page-break-after: avoid; break-after: avoid; }
 table { border-collapse: collapse; width: 100%; margin: 8px 0 12px; font-size: 8.6pt; page-break-inside: auto; }
-th, td { border: 1px solid #c7d2fe; padding: 4px 6px; vertical-align: top; }
+th, td { border: 1px solid #c7d2fe; padding: 4px 6px; vertical-align: top; word-break: keep-all; overflow-wrap: break-word; }
 th { background: #eef2ff; }
-tr { page-break-inside: avoid; }
+tr { page-break-inside: avoid; break-inside: avoid; }
+thead { display: table-header-group; }
+p, li { orphans: 2; widows: 2; break-inside: avoid; }
+table.keept { break-inside: avoid; }
 pre, code { font-family: 'Noto Sans Mono CJK KR', monospace; font-size: 8.2pt; }
+p:has(+ pre):not(:has(img)), p:has(+ table):not(:has(img)) { page-break-after: avoid; break-after: avoid; }
+pre.keep { page-break-inside: avoid; break-inside: avoid; }
 pre { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 10px; white-space: pre-wrap; }
-img { max-width: 100%; border: 1px solid #e5e7eb; border-radius: 6px; margin: 6px 0; }
+img { max-width: 100%; border: 1px solid #e5e7eb; border-radius: 6px; margin: 6px 0; page-break-inside: avoid; break-inside: avoid; }
+.fig { page-break-inside: avoid; break-inside: avoid; margin: 0 0 14px; }
+.fig img { display: block; margin: 4px 0; }
+.fig.half { display: inline-block; width: 48.5%; vertical-align: top; margin: 0 1% 14px 0; }
+.fig.half img { width: 100% !important; }
+.fig.two p { display: inline-block; width: 48.5%; vertical-align: top; margin: 0 1% 0 0; }
+.fig.two img { width: 100% !important; }
+.nw { white-space: nowrap; }
 .cover { text-align: left; page-break-after: always; }
 .cover h3 { color: #4b5563; font-weight: 500; }
 .cover table { width: 60%; font-size: 10pt; }
 .cover img { width: 88%; }
 """
-html = f"<html><head><meta charset='utf-8'><style>{CSS}</style></head><body>{html_body}</body></html>"
-(DOCS / "portfolio.html").write_text(html, encoding="utf-8")
-subprocess.run(["/opt/google/chrome/chrome", "--headless", "--no-sandbox", "--disable-gpu", "--no-pdf-header-footer",
-                f"--print-to-pdf={DOCS / 'portfolio.pdf'}", (DOCS / "portfolio.html").as_uri()],
-               check=True, capture_output=True)
+
+
+def build_pdf(md, toc_pages=None):
+    """MD → HTML → PDF. toc_pages 가 있으면 목차 줄에 쪽 번호를 붙인다."""
+    body = md.split("---\n", 2)[2]
+    if toc_pages:
+        def add(m):
+            return f"{m.group(1)}. {m.group(2)} — {toc_pages[int(m.group(1))]}쪽" if int(m.group(1)) in toc_pages else m.group(0)
+        a, b = body.split("\n---\n", 1)
+        a = re.sub(r"(?m)^(\d+)\. (.+)$", add, a)
+        body = a + "\n---\n" + b
+    html_body = markdown.markdown(body, extensions=["tables", "fenced_code", "md_in_html"])
+    for name, width in SHOT_WIDTH.items():
+        html_body = html_body.replace(f'src="screenshots/fit/{name}"', f'src="screenshots/fit/{name}" style="width:{width}%"')
+    # 6줄 이하의 짧은 표는 쪽 사이에서 쪼개지지 않게 한다
+    html_body = re.sub(r"<table>(.*?)</table>", lambda m: ('<table class="keept">' if m.group(1).count("<tr>") <= 7 else "<table>") + m.group(1) + "</table>", html_body, flags=re.S)
+    html_body = html_body.replace("<h2>목차", '<h2 class="toc">목차')
+    html_body = re.sub(r"(?<![\w/-])(V4-[abc])(?![\w-])", r'<span class="nw">\1</span>', html_body)
+    # 25줄 미만의 짧은 코드 블록은 쪽 사이에서 잘리지 않게 한다 (긴 프롬프트 블록은 제외)
+    html_body = re.sub(r"<pre>(.*?)</pre>", lambda m: ('<pre class="keep">' if m.group(1).count("\n") < 25 else "<pre>") + m.group(1) + "</pre>", html_body, flags=re.S)
+    html = f"<html><head><meta charset='utf-8'><style>{CSS}</style></head><body>{html_body}</body></html>"
+    (DOCS / "portfolio.html").write_text(html, encoding="utf-8")
+    subprocess.run(["/opt/google/chrome/chrome", "--headless", "--no-sandbox", "--disable-gpu", "--no-pdf-header-footer",
+                    f"--print-to-pdf={DOCS / 'portfolio.pdf'}", (DOCS / "portfolio.html").as_uri()],
+                   check=True, capture_output=True)
+
+
+def find_chapter_pages():
+    """PDF 각 쪽의 글자를 읽어 장 제목(1.~13.)이 나오는 쪽 번호를 찾는다."""
+    titles = {int(m.group(1)): m.group(2).strip() for m in re.finditer(r"(?m)^## (\d+)\. (.+)$", MD)}
+    n_pages = int(re.search(r"Pages:\s+(\d+)", subprocess.run(["pdfinfo", str(DOCS / "portfolio.pdf")], capture_output=True, text=True).stdout).group(1))
+    found = {}
+    for pg in range(2, n_pages + 1):
+        txt = subprocess.run(["pdftotext", "-f", str(pg), "-l", str(pg), str(DOCS / "portfolio.pdf"), "-"], capture_output=True, text=True).stdout
+        if pg == 2:  # 2쪽 앞부분은 목차이므로 목차 마지막 줄 뒤부터만 찾는다
+            txt = txt.split("13. 제출 요건 점검표", 1)[-1]
+        for n, t in titles.items():
+            if n not in found and re.search(rf"(?m)^{n}\. {re.escape(t[:6])}", txt):
+                found[n] = pg
+    return found
+
+
+build_pdf(MD)
+pages = find_chapter_pages()
+build_pdf(MD, pages)
+again = find_chapter_pages()
+assert again == pages, f"목차 쪽 번호가 달라졌습니다: {pages} -> {again}"
+print("chapter pages:", pages)
 print("portfolio.pdf written")

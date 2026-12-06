@@ -9,7 +9,6 @@ title: AI To-Do 비서 — 생성형AI서비스개발 기말 프로젝트 포트
 <p class="cover-kind">생성형AI서비스개발 최종 포트폴리오(기말고사 대체 과제)</p>
 <p class="cover-meta">담당 교수 김현정</p>
 <p class="cover-meta">AI실무활용학과 · 24932001 · 박정원</p>
-<p class="cover-meta">제출일 2026년 12월 8일</p>
 <p class="cover-school">세종사이버대학교</p>
 </div>
 
@@ -25,7 +24,6 @@ title: AI To-Do 비서 — 생성형AI서비스개발 기말 프로젝트 포트
 | 학과 | AI실무활용학과 |
 | 학번 | 24932001 |
 | 이름 | 박정원 |
-| 제출일 | 2026년 12월 8일 |
 | GitHub | https://github.com/pjw19822000/sejong-genai-todo |
 | 시연 영상 | https://youtu.be/YJh3_tynvUU |
 

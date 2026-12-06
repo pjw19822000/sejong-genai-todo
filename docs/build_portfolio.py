@@ -85,7 +85,6 @@ title: AI To-Do 비서 — 생성형AI서비스개발 기말 프로젝트 포트
 <p class="cover-kind">생성형AI서비스개발 최종 포트폴리오(기말고사 대체 과제)</p>
 <p class="cover-meta">담당 교수 김현정</p>
 <p class="cover-meta">AI실무활용학과 · 24932001 · 박정원</p>
-<p class="cover-meta">제출일 2026년 12월 8일</p>
 <p class="cover-school">세종사이버대학교</p>
 </div>
 
@@ -101,7 +100,6 @@ title: AI To-Do 비서 — 생성형AI서비스개발 기말 프로젝트 포트
 | 학과 | AI실무활용학과 |
 | 학번 | 24932001 |
 | 이름 | 박정원 |
-| 제출일 | 2026년 12월 8일 |
 | GitHub | [GitHub 저장소 주소] |
 | 시연 영상 | [영상 주소] |
 
@@ -748,13 +746,13 @@ img { max-width: 100%; border: 1px solid #e5e7eb; border-radius: 6px; margin: 6p
 .secfig { break-inside: avoid; page-break-inside: avoid; margin: 0 0 10px; }
 .secfig h3 { margin-top: 10px; }
 .secfig img { max-height: 88mm; width: auto !important; max-width: 100% !important; object-fit: contain; display: block; }
-.cover { text-align: center; page-break-after: always; break-after: page; padding: 70mm 22mm 28mm; }
+.cover { text-align: center; page-break-after: always; break-after: page; padding: 74mm 22mm 28mm; }
 .cover h1 { font-size: 38pt; color: #3730a3; margin: 8px 0 18px; line-height: 1.25; letter-spacing: -0.03em; }
 .cover-sub { font-size: 13pt; color: #4b5563; margin: 0 auto 28px; max-width: 140mm; line-height: 1.7; font-weight: 400; }
 .cover-rule { width: 28mm; height: 3px; background: #6366f1; margin: 0 auto 32px; border-radius: 2px; }
 .cover-kind { font-size: 13pt; color: #3730a3; font-weight: 600; margin: 0 0 28px; }
 .cover-meta { font-size: 12.5pt; color: #1f2937; margin: 0 0 10px; }
-.cover-school { font-size: 13pt; color: #4338ca; font-weight: 600; margin: 36px 0 0; }
+.cover-school { font-size: 13pt; color: #4338ca; font-weight: 600; margin: 44px 0 0; }
 .cover img, .cover table { display: none; }
 .overview-grid table { width: 62%; display: inline-table; vertical-align: top; font-size: 10.5pt; margin: 8px 0 16px; }
 .overview-grid th:first-child, .overview-grid td:first-child { white-space: nowrap; width: 22mm; }

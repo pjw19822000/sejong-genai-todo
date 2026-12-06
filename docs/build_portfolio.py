@@ -739,6 +739,8 @@ def build_pdf(md, toc_pages=None):
     # 6줄 이하의 짧은 표는 쪽 사이에서 쪼개지지 않게 한다
     html_body = re.sub(r"<table>(.*?)</table>", lambda m: ('<table class="keept">' if m.group(1).count("<tr>") <= 7 else "<table>") + m.group(1) + "</table>", html_body, flags=re.S)
     html_body = html_body.replace("<h2>목차", '<h2 class="toc">목차')
+    # 1~13장은 각각 새 쪽에서 시작한다 (목차는 표지 다음 단독 쪽)
+    html_body = re.sub(r"<h2>(\d+)\. ", r'<h2 class="pb">\1. ', html_body)
     html_body = re.sub(r"(?<![\w/-])(V4-[abc])(?![\w-])", r'<span class="nw">\1</span>', html_body)
     # 25줄 미만의 짧은 코드 블록은 쪽 사이에서 잘리지 않게 한다 (긴 프롬프트 블록은 제외)
     html_body = re.sub(r"<pre>(.*?)</pre>", lambda m: ('<pre class="keep">' if m.group(1).count("\n") < 25 else "<pre>") + m.group(1) + "</pre>", html_body, flags=re.S)
